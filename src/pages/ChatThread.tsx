@@ -1,33 +1,39 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { AnimatePresence, motion } from 'motion/react'
 import Avatar from '../components/b/Avatar'
-import { chats, people, type Message } from '../data/mock'
+import ChatShell from '../components/b/ChatShell'
+import { sendMessage, useThreads } from '../components/b/chatStore'
+import { spring } from '../components/b/motion'
+import { people } from '../data/mock'
 
-export default function ChatThread() {
-  const { id } = useParams()
+function Thread({ personId }: { personId: string }) {
   const nav = useNavigate()
-  const person = people.find((p) => p.id === id) ?? people[0]
-  const [messages, setMessages] = useState<Message[]>(() => chats.find((c) => c.personId === person.id)?.messages ?? [])
+  const person = people.find((p) => p.id === personId) ?? people[0]
+  const messages = useThreads()[person.id] ?? []
   const [text, setText] = useState('')
-  const end = useRef<HTMLDivElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
+  const first = useRef(true)
 
   useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end' })
-  }, [messages])
+    const el = scroller.current
+    if (!el) return
+    el.scrollTo({ top: el.scrollHeight, behavior: first.current ? 'auto' : 'smooth' })
+    first.current = false
+  }, [messages.length])
 
   function send() {
     const t = text.trim()
     if (!t) return
-    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
-    setMessages((m) => [...m, { id: `l${m.length}-${Date.now()}`, from: 'me', text: t, time }])
+    sendMessage(person.id, t)
     setText('')
   }
 
   return (
-    <div className="mx-auto flex h-full max-w-md flex-col bg-bg">
-      <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-separator bg-card/80 px-2 pb-2 backdrop-blur-xl" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 8px)' }}>
-        <button onClick={() => nav('/chat')} aria-label="Back" className="flex h-10 w-10 items-center justify-center text-tint active:opacity-60">
-          <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M10 2L2 10l8 8" /></svg>
+    <motion.div className="flex h-full min-h-0 flex-1 flex-col" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+      <header className="flex shrink-0 items-center gap-2 border-b border-separator bg-card/80 px-2 pb-2 backdrop-blur-xl lg:px-4" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 8px)' }}>
+        <button onClick={() => nav('/chat')} aria-label="Back" className="flex h-10 w-10 items-center justify-center text-tint active:opacity-60 lg:hidden">
+          <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 2L2 10l8 8" /></svg>
         </button>
         <Avatar src={person.photo} name={person.name} size={36} />
         <div className="min-w-0 flex-1">
@@ -36,18 +42,27 @@ export default function ChatThread() {
         </div>
       </header>
 
-      <div className="flex-1 space-y-1.5 overflow-y-auto px-3 py-4">
-        {messages.map((m) => {
-          const mine = m.from === 'me'
-          return (
-            <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[75%] rounded-[18px] px-3.5 py-2 text-[17px] leading-snug ${mine ? 'bg-tint text-white' : 'bg-fill text-label'}`}>
-                {m.text}
-              </div>
-            </div>
-          )
-        })}
-        <div ref={end} />
+      <div ref={scroller} className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-3 py-4 lg:px-6">
+        <AnimatePresence initial={false}>
+          {messages.map((m) => {
+            const mine = m.from === 'me'
+            return (
+              <motion.div
+                key={m.id}
+                layout="position"
+                initial={{ opacity: 0, y: 16, scale: 0.92 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={spring}
+                style={{ originX: mine ? 1 : 0, originY: 1 }}
+                className={`flex ${mine ? 'justify-end' : 'justify-start'}`}
+              >
+                <div className={`max-w-[75%] rounded-[18px] px-3.5 py-2 text-[17px] leading-snug ${mine ? 'bg-tint text-white' : 'bg-fill text-label'}`}>
+                  {m.text}
+                </div>
+              </motion.div>
+            )
+          })}
+        </AnimatePresence>
       </div>
 
       <form
@@ -55,24 +70,35 @@ export default function ChatThread() {
           e.preventDefault()
           send()
         }}
-        className="flex items-center gap-2 border-t border-separator bg-card/80 px-3 pt-2 backdrop-blur-xl"
+        className="flex shrink-0 items-center gap-2 border-t border-separator bg-card/80 px-3 pt-2 backdrop-blur-xl lg:px-6"
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 8px)' }}
       >
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Message"
-          className="h-10 min-w-0 flex-1 rounded-full bg-fill px-4 text-[17px] outline-none placeholder:text-label-3"
+          className="h-10 min-w-0 flex-1 rounded-full bg-fill px-4 text-[17px] outline-none placeholder:text-label-3 focus-visible:ring-2 focus-visible:ring-tint/50"
         />
-        <button
+        <motion.button
           type="submit"
           disabled={!text.trim()}
           aria-label="Send"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-tint text-white transition active:scale-95 disabled:opacity-30"
+          whileTap={{ scale: 0.88 }}
+          transition={spring}
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-tint text-white transition-opacity disabled:opacity-30"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
-        </button>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+        </motion.button>
       </form>
-    </div>
+    </motion.div>
+  )
+}
+
+export default function ChatThread() {
+  const { id = '' } = useParams()
+  return (
+    <ChatShell activeId={id}>
+      <Thread key={id} personId={id} />
+    </ChatShell>
   )
 }
