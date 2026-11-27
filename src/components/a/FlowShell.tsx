@@ -3,29 +3,22 @@ import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { focusRing, useSpring } from './style'
 
-/** welcome (3 slides) + login + setup (3 steps) */
-export const FLOW_STEPS = 7
+/** welcome, login, profile step A, profile step B */
+export const FLOW_STEPS = 4
 
-function Progress({ step, onSelect }: { step: number; onSelect?: (i: number) => void }) {
+function Progress({ step }: { step: number }) {
   const spring = useSpring(380, 32)
   return (
     <div className="flex flex-1 items-center justify-center gap-1.5" role="progressbar" aria-valuenow={step + 1} aria-valuemax={FLOW_STEPS}>
-      {Array.from({ length: FLOW_STEPS }, (_, i) => {
-        const bar = (
+      {Array.from({ length: FLOW_STEPS }, (_, i) => (
+        <span key={i} className="flex h-6 items-center">
           <motion.span
             animate={{ width: i === step ? 24 : 8 }}
             transition={spring}
             className={`block h-2 rounded-full transition-colors duration-200 ${i <= step ? 'bg-tint' : 'bg-fill'} ${i < step ? 'opacity-40' : ''}`}
           />
-        )
-        return onSelect && i < 3 ? (
-          <button key={i} onClick={() => onSelect(i)} aria-label={`Slide ${i + 1}`} className={`flex h-6 cursor-pointer items-center rounded-full ${focusRing}`}>
-            {bar}
-          </button>
-        ) : (
-          <span key={i} className="flex h-6 items-center">{bar}</span>
-        )
-      })}
+        </span>
+      ))}
     </div>
   )
 }
@@ -33,13 +26,11 @@ function Progress({ step, onSelect }: { step: number; onSelect?: (i: number) => 
 export function FlowShell({
   step,
   onBack,
-  onSelect,
   children,
   footer,
 }: {
   step: number
   onBack?: () => void
-  onSelect?: (i: number) => void
   children: ReactNode
   footer: ReactNode
 }) {
@@ -58,7 +49,7 @@ export function FlowShell({
               </button>
             )}
           </div>
-          <Progress step={step} onSelect={onSelect} />
+          <Progress step={step} />
           <div className="w-11" />
         </header>
         <main className="flex min-h-0 flex-1 flex-col justify-center overflow-hidden">{children}</main>

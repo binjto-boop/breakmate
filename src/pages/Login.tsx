@@ -1,22 +1,42 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { Button } from '../components/ui'
 import { FlowShell } from '../components/a/FlowShell'
 import { useSpring } from '../components/a/style'
 import Logo from '../components/Logo'
+import { GoogleMark, LinkedInMark, SignInButton, type SignInState } from '../components/a/SignInButton'
+
+type Provider = 'google' | 'linkedin' | 'email'
+
+// Demo only: nothing is really signed in.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function fakeSignIn(_provider: Provider, _email?: string) {
+  // TODO: call signIn from src/data/db.ts
+}
 
 export default function Login() {
   const nav = useNavigate()
   const spring = useSpring(380, 36)
   const [emailMode, setEmailMode] = useState(false)
   const [email, setEmail] = useState('')
+  const [busy, setBusy] = useState<Provider | null>(null)
+  const [state, setState] = useState<SignInState>('idle')
   const valid = email.includes('@')
+
+  function signIn(provider: Provider) {
+    if (busy) return
+    setBusy(provider)
+    setState('loading')
+    fakeSignIn(provider, provider === 'email' ? email : undefined)
+    setTimeout(() => setState('done'), 900)
+    setTimeout(() => nav('/setup'), 1250)
+  }
+  const st = (p: Provider): SignInState => (busy === p ? state : 'idle')
 
   return (
     <FlowShell
-      step={3}
-      onBack={() => (emailMode ? setEmailMode(false) : nav('/welcome'))}
+      step={1}
+      onBack={() => (busy ? undefined : emailMode ? setEmailMode(false) : nav('/welcome'))}
       footer={
         <>
           <AnimatePresence initial={false}>
@@ -31,7 +51,7 @@ export default function Login() {
                     placeholder="University email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && valid && nav('/setup')}
+                    onKeyDown={(e) => e.key === 'Enter' && valid && signIn('email')}
                     className="h-[50px] w-full bg-transparent px-4 text-[17px] outline-none placeholder:text-label-3"
                   />
                 </div>
@@ -39,11 +59,12 @@ export default function Login() {
             )}
           </AnimatePresence>
           {emailMode ? (
-            <Button disabled={!valid} onClick={() => nav('/setup')}>Continue</Button>
+            <SignInButton label="Continue" tone="filled" state={st('email')} disabled={!valid || !!busy} onClick={() => signIn('email')} />
           ) : (
             <>
-              <Button onClick={() => nav('/setup')}>Continue with Google</Button>
-              <Button variant="tinted" onClick={() => setEmailMode(true)}>Continue with email</Button>
+              <SignInButton label="Continue with Google" mark={<GoogleMark />} tone="light" state={st('google')} disabled={!!busy} onClick={() => signIn('google')} />
+              <SignInButton label="Continue with LinkedIn" mark={<LinkedInMark />} tone="linkedin" state={st('linkedin')} disabled={!!busy} onClick={() => signIn('linkedin')} />
+              <SignInButton label="Continue with email" tone="tinted" state="idle" disabled={!!busy} onClick={() => setEmailMode(true)} />
             </>
           )}
         </>
