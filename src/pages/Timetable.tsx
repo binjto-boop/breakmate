@@ -77,7 +77,7 @@ export default function Timetable() {
         </div>
       </Card>
       <p className="mt-2 px-1 text-right text-[13px] text-label-2">
-        <motion.span className="tabular-nums">{shown}</motion.span> hours free
+        <motion.span className="tabular-nums">{shown}</motion.span> {free.size === 1 ? 'hour' : 'hours'} free
       </p>
       <Cta>
         <Button onClick={() => nav('/')}>Done</Button>

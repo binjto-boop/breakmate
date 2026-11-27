@@ -24,6 +24,7 @@ export default function Home() {
   const meetup = meetups[meetups.length - 1]
   const next = meetup ? people.find((p) => p.id === meetup.personId) : undefined
   const nextPlace = meetup ? (places.find((p) => p.id === meetup.placeId) ?? places[0]) : undefined
+  const hasAny = DAYS.some((d) => slots[d].length > 0)
   const nextFree = mine.find((h) => h >= new Date().getHours()) ?? mine[0] ?? null
   return (
     <Screen>
@@ -58,7 +59,7 @@ export default function Home() {
           </>
         ) : (
           <Link to="/timetable" className="flex items-center gap-3">
-            <span className="min-w-0 flex-1 text-[17px] font-semibold">Add your free periods</span>
+            <span className="min-w-0 flex-1 text-[17px] font-semibold">{hasAny ? 'No free periods today' : 'Add your free periods'}</span>
             <span className="text-label-3">›</span>
           </Link>
         )}
