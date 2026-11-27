@@ -1,10 +1,9 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { Screen, LargeTitle, Card, Section, Cell, Pill, TextButton } from '../components/ui'
+import { Screen, LargeTitle, Card, Section, Cell, Pill, TextButton, rowClass, rowInteractive } from '../components/ui'
 import Avatar from '../components/b/Avatar'
 import { spring } from '../components/b/motion'
-import { loadProfile } from '../data/profile'
+import { signOut, useDb } from '../data/db'
 
 const SOCIALS: { key: 'instagram' | 'x' | 'linkedin'; label: string; path: string }[] = [
   { key: 'instagram', label: 'Instagram', path: 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm5 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm4.8-1.3h.01' },
@@ -14,7 +13,7 @@ const SOCIALS: { key: 'instagram' | 'x' | 'linkedin'; label: string; path: strin
 
 export default function Profile() {
   const nav = useNavigate()
-  const [profile] = useState(loadProfile) // read on mount, so coming back from edit shows new values
+  const profile = useDb((s) => s.profile)
   const detail = [profile.major, profile.uni].filter(Boolean).join(', ')
   const socials = SOCIALS.filter((s) => profile.socials[s.key])
 
@@ -24,7 +23,7 @@ export default function Profile() {
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
         <Card className="flex flex-col items-center text-center">
-          <Avatar src={profile.photo} name={profile.name} size={96} />
+          <Avatar src={profile.photo ?? ''} name={profile.name} size={96} />
           {profile.name && <h2 className="mt-4 text-[22px] font-bold leading-7">{profile.name}</h2>}
           {detail && <p className="text-[15px] text-label-2">{detail}</p>}
           {profile.interests.length > 0 && (
@@ -48,6 +47,17 @@ export default function Profile() {
         </Card>
         <Section>
           <Cell onClick={() => nav('/timetable')}>Free periods</Cell>
+        </Section>
+        <Section>
+          <button
+            onClick={() => {
+              signOut()
+              nav('/welcome', { replace: true })
+            }}
+            className={`${rowClass} ${rowInteractive} justify-center text-red`}
+          >
+            Sign out
+          </button>
         </Section>
       </motion.div>
     </Screen>

@@ -1,9 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import { chats, type Message } from '../../data/mock'
+import { addMessage, getDb, markRead, useDb } from '../../data/db'
 
-let threads: Record<string, Message[]> = Object.fromEntries(chats.map((c) => [c.personId, c.messages]))
+// Messages, unread flags and "hi sent" live in the db. Only the typing indicator and the open thread are in memory.
 let typing: Record<string, boolean> = {}
-let unread: Record<string, boolean> = {}
 let activeId: string | null = null
 const activities: Record<string, string | undefined> = {}
 const subs = new Set<() => void>()
@@ -14,18 +13,9 @@ function subscribe(cb: () => void) {
   return () => subs.delete(cb)
 }
 
-export const useThreads = () => useSyncExternalStore(subscribe, () => threads)
+export const useThreads = () => useDb((s) => s.chats)
 export const useTyping = (personId: string) => useSyncExternalStore(subscribe, () => !!typing[personId])
-export const useUnread = () => useSyncExternalStore(subscribe, () => unread)
-
-const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
-
-function addMessage(personId: string, from: 'me' | string, text: string) {
-  const list = threads[personId] ?? []
-  threads = { ...threads, [personId]: [...list, { id: `l${Date.now()}-${list.length}`, from, text, time: now() }] }
-  if (from !== 'me' && activeId !== personId) unread = { ...unread, [personId]: true }
-  emit()
-}
+export const useUnread = () => useDb((s) => s.unread)
 
 function setTyping(personId: string, on: boolean) {
   if (!!typing[personId] === on) return
@@ -36,11 +26,7 @@ function setTyping(personId: string, on: boolean) {
 /** The chat thread currently on screen (so replies there are not marked unread). */
 export function setActiveThread(personId: string | null) {
   activeId = personId
-  if (personId && unread[personId]) {
-    const { [personId]: _, ...rest } = unread
-    unread = rest
-    emit()
-  }
+  if (personId) markRead(personId)
 }
 
 /** Add my message and ask the other person to reply, like a human would. */
@@ -65,7 +51,7 @@ function scheduleReply(personId: string) {
 
 async function run(personId: string) {
   const lastIsMine = () => {
-    const l = threads[personId]
+    const l = getDb().chats[personId]
     return l?.length && l[l.length - 1].from === 'me'
   }
   if (!lastIsMine()) return // an earlier run already answered everything
@@ -79,8 +65,9 @@ async function run(personId: string) {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         personId,
+        userName: getDb().profile.name,
         activity: activities[personId],
-        messages: (threads[personId] ?? []).map((m) => ({ from: m.from === 'me' ? 'me' : 'them', text: m.text })),
+        messages: (getDb().chats[personId] ?? []).map((m) => ({ from: m.from === 'me' ? 'me' : 'them', text: m.text })),
       }),
     })
     const data = await res.json()
@@ -92,7 +79,7 @@ async function run(personId: string) {
   for (let i = 0; i < lines.length; i++) {
     const wait = typingMs(lines[i]) - (i === 0 ? Date.now() - started : 0)
     await sleep(Math.max(0, wait))
-    addMessage(personId, personId, lines[i])
+    addMessage(personId, personId, lines[i], activeId === personId)
     if (i < lines.length - 1) await sleep(rand(300, 700))
   }
   setTyping(personId, false)

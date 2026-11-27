@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { Card, LargeTitle, rowClass, rowInteractive } from '../ui'
+import { Link, useNavigate } from 'react-router-dom'
+import { Button, Card, LargeTitle, rowClass, rowInteractive } from '../ui'
 import Avatar from './Avatar'
 import { Stagger, StaggerItem } from './motion'
 import { useThreads, useUnread } from './chatStore'
@@ -9,12 +9,28 @@ import { people } from '../../data/mock'
 function ChatListPane({ activeId }: { activeId?: string }) {
   const threads = useThreads()
   const unread = useUnread()
+  const nav = useNavigate()
+  const entries = Object.entries(threads)
+    .filter(([, m]) => m.length)
+    .sort((a, b) => b[1][b[1].length - 1].at - a[1][a[1].length - 1].at)
+  if (!entries.length) {
+    return (
+      <>
+        <LargeTitle title="Chat" />
+        <div className="flex flex-col items-center px-6 py-16 text-center">
+          <p className="text-[20px] font-semibold">No chats yet</p>
+          <p className="mt-1 text-[15px] text-label-2">Say hi to someone who is free when you are.</p>
+          <Button className="mt-6 !w-auto px-8" onClick={() => nav('/pair')}>Find people</Button>
+        </div>
+      </>
+    )
+  }
   return (
     <>
       <LargeTitle title="Chat" />
       <Stagger>
         <Card padded={false}>
-          {Object.entries(threads).map(([personId, msgs]) => {
+          {entries.map(([personId, msgs]) => {
             const p = people.find((x) => x.id === personId)
             const last = msgs[msgs.length - 1]
             if (!p || !last) return null

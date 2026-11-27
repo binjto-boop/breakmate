@@ -6,42 +6,10 @@ import { FlowShell } from '../components/a/FlowShell'
 import { Field, Group, fieldInput } from '../components/a/kit'
 import { UniPicker } from '../components/a/UniPicker'
 import { focusRing, useSpring } from '../components/a/style'
-import { me } from '../data/mock'
+import { getDb, saveProfile, completeOnboarding } from '../data/db'
 
 const INTERESTS = ['Coding', 'Design', 'Music', 'Football', 'Gaming', 'Coffee', 'Reading', 'Fitness']
 const MAX_PHOTO_CHARS = 150_000
-
-type Saved = {
-  name: string
-  age: string
-  uni: string
-  major: string
-  interests: string[]
-  socials: { instagram?: string; x?: string; linkedin?: string }
-  photo?: string
-}
-
-/** Saved profile from localStorage, falling back to the mock user. */
-function loadProfile(): Saved {
-  try {
-    const raw = localStorage.getItem('bm_profile')
-    if (raw) {
-      const p = JSON.parse(raw)
-      return {
-        name: String(p.name ?? ''),
-        age: String(p.age ?? ''),
-        uni: String(p.uni ?? ''),
-        major: String(p.major ?? ''),
-        interests: Array.isArray(p.interests) ? p.interests : [],
-        socials: p.socials ?? {},
-        photo: p.photo,
-      }
-    }
-  } catch {
-    // fall through to mock
-  }
-  return { name: me.name, age: String(me.age), uni: me.uni, major: me.major, interests: me.interests, socials: me.socials, photo: me.photo }
-}
 
 export default function ProfileSetup() {
   const nav = useNavigate()
@@ -49,9 +17,9 @@ export default function ProfileSetup() {
   const edit = params.get('edit') === '1'
   const spring = useSpring(380, 30)
   const fileRef = useRef<HTMLInputElement>(null)
-  const [initial] = useState<Saved | null>(() => (edit ? loadProfile() : null))
+  const [initial] = useState(() => (edit ? getDb().profile : null))
   const [step, setStep] = useState(0)
-  const [photo, setPhoto] = useState<string | null>(initial?.photo ?? null)
+  const [photo, setPhoto] = useState<string | null>(initial?.photo || null)
   const [name, setName] = useState(initial?.name ?? '')
   const [age, setAge] = useState(initial?.age ?? '')
   const [uni, setUni] = useState(initial?.uni ?? '')
@@ -77,25 +45,20 @@ export default function ProfileSetup() {
   }
 
   function save() {
-    try {
-      const profile: Record<string, unknown> = {
-        name: name.trim(),
-        age,
-        uni,
-        major,
-        interests,
-        socials: { instagram, x, linkedin },
-      }
-      if (photo && photo.length < MAX_PHOTO_CHARS) profile.photo = photo
-      localStorage.setItem('bm_profile', JSON.stringify(profile))
-      if (!edit) localStorage.setItem('bm_onboarded', '1')
-    } catch {
-      // storage unavailable: carry on
-    }
+    saveProfile({
+      name: name.trim(),
+      age,
+      uni,
+      major,
+      interests,
+      socials: { instagram, x, linkedin },
+      photo: photo && photo.length < MAX_PHOTO_CHARS ? photo : undefined,
+    })
     if (edit) {
       if (window.history.length > 1) nav(-1)
       else nav('/profile')
     } else {
+      completeOnboarding()
       nav('/timetable?setup=1')
     }
   }
@@ -176,10 +139,10 @@ export default function ProfileSetup() {
 
   return (
     <FlowShell
-      step={4 + step}
+      step={2 + step}
       onBack={() => (step === 0 ? nav('/login') : setStep(step - 1))}
       footer={
-        <Button disabled={!canNext} onClick={() => (step < 2 ? setStep(step + 1) : save())}>
+        <Button disabled={!canNext} onClick={() => (step < 1 ? setStep(step + 1) : save())}>
           Next
         </Button>
       }
@@ -197,18 +160,14 @@ export default function ProfileSetup() {
             <div className="flex flex-col items-center">
               {photoButton}
               <h1 className="mt-6 text-[34px] font-bold leading-tight tracking-tight">Your profile</h1>
-              <Group onCard className="mt-6 w-full">{nameField}</Group>
+              <Group onCard className="mt-6 w-full">
+                {nameField}
+                {studiesFields}
+              </Group>
             </div>
           )}
 
           {step === 1 && (
-            <div>
-              <h1 className="text-[34px] font-bold leading-tight tracking-tight">Your studies</h1>
-              <Group onCard className="mt-6">{studiesFields}</Group>
-            </div>
-          )}
-
-          {step === 2 && (
             <div>
               <h1 className="text-[34px] font-bold leading-tight tracking-tight">Interests</h1>
               <div className="mt-6">{chips}</div>
