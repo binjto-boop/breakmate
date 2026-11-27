@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Button, Chip } from '../components/ui'
 import { FlowShell } from '../components/a/FlowShell'
 import { Field, Group, fieldInput } from '../components/a/kit'
+import { UniPicker } from '../components/a/UniPicker'
 import { focusRing, useSpring } from '../components/a/style'
 import { me } from '../data/mock'
 
@@ -124,7 +125,7 @@ export default function ProfileSetup() {
 
   const studiesFields = (
     <>
-      <Field label="University"><input className={fieldInput} placeholder="Optional" value={uni} onChange={(e) => setUni(e.target.value)} /></Field>
+      <UniPicker value={uni} onChange={setUni} />
       <Field label="Major"><input className={fieldInput} placeholder="Optional" value={major} onChange={(e) => setMajor(e.target.value)} /></Field>
       <Field label="Age"><input className={fieldInput} placeholder="Optional" inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, '').slice(0, 2))} /></Field>
     </>

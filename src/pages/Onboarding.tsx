@@ -1,45 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import type { ReactNode } from 'react'
 import { animate, motion, useMotionValue } from 'motion/react'
 import { Button } from '../components/ui'
 import { FlowShell } from '../components/a/FlowShell'
 import { useSpring } from '../components/a/style'
 
-const iconProps = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', className: 'h-14 w-14' } as const
-
-const slides: { icon: ReactNode; title: string; text: string }[] = [
-  {
-    icon: (
-      <svg {...iconProps}>
-        <path d="M17 18a5 5 0 0 0-10 0" />
-        <circle cx="12" cy="9" r="3" />
-        <path d="M21 17a4 4 0 0 0-3-3.8M3 17a4 4 0 0 1 3-3.8" />
-      </svg>
-    ),
-    title: 'Never wait alone',
-    text: 'Meet someone who is free like you.',
-  },
-  {
-    icon: (
-      <svg {...iconProps}>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7v5l3 2" />
-      </svg>
-    ),
-    title: 'Matched by free time',
-    text: 'Add your free periods once.',
-  },
-  {
-    icon: (
-      <svg {...iconProps}>
-        <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" />
-        <circle cx="12" cy="9.5" r="2.5" />
-      </svg>
-    ),
-    title: 'Meet nearby',
-    text: 'We pick a spot close to you both.',
-  },
+const slides: { image: string; title: string; text: string }[] = [
+  { image: '/onboarding/meet.png', title: 'Never wait alone', text: 'Meet someone who is free like you.' },
+  { image: '/onboarding/time.png', title: 'Matched by free time', text: 'Add your free periods once.' },
+  { image: '/onboarding/place.png', title: 'Meet nearby', text: 'We pick a spot close to you both.' },
 ]
 
 export default function Onboarding() {
@@ -123,9 +92,9 @@ export default function Onboarding() {
               <motion.div
                 animate={{ scale: i === index ? 1 : 0.85, opacity: i === index ? 1 : 0.3 }}
                 transition={spring}
-                className="flex h-28 w-28 items-center justify-center rounded-[28px] bg-tint/15 text-tint"
+                className="h-36 w-36"
               >
-                {s.icon}
+                <img src={s.image} alt="" draggable={false} className="h-full w-full select-none object-contain" />
               </motion.div>
               <h1 className="mt-8 text-[34px] font-bold leading-tight tracking-tight">{s.title}</h1>
               <p className="mt-2 text-[17px] text-label-2">{s.text}</p>
