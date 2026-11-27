@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import TabBar from './components/TabBar'
 import Sidebar from './components/Sidebar'
@@ -49,6 +49,8 @@ function Shell() {
     if (needsTest) loadTestAccount()
   }, [needsTest])
   if (needsTest) return null
+  // Already set up: Back from the app must not land on the welcome or login screens.
+  if (onboarded && (pathname === '/welcome' || pathname === '/login')) return <Navigate to="/" replace />
 
   return (
     <>
