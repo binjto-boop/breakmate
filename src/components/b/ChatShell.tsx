@@ -50,9 +50,6 @@ export default function ChatShell({ activeId, children }: { activeId?: string; c
       <div className={`${activeId ? 'flex' : 'hidden lg:flex'} min-w-0 flex-1 flex-col bg-bg`}>
         {children ?? (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 text-label-3">
-            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M12 4c4.6 0 8 3 8 6.8S16.6 17.6 12 17.6c-1 0-1.9-.1-2.8-.4L5 19.5l1-3.6C4.7 14.8 4 13 4 10.8 4 7 7.4 4 12 4z" />
-            </svg>
             <p className="text-[17px] text-label-2">Pick a chat</p>
           </div>
         )}

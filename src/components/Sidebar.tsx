@@ -1,7 +1,9 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import Icon, { NAV } from './b/icons'
 import { spring } from './b/motion'
+import Avatar from './b/Avatar'
+import { me } from '../data/mock'
 
 /** Tablet (icons only) and desktop (full) sidebar, like iPad / macOS Settings. */
 export default function Sidebar() {
@@ -45,6 +47,10 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
+      <Link to="/profile" className="m-3 flex items-center justify-center gap-3 rounded-xl p-2 transition-colors hover:bg-fill/50 lg:justify-start">
+        <Avatar src={me.photo} name={me.name} size={32} />
+        <span className="hidden text-[16px] font-medium lg:inline">{me.name}</span>
+      </Link>
     </aside>
   )
 }

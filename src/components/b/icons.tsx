@@ -20,7 +20,5 @@ export default function Icon({ name, size = 26, stroke = 1.8 }: { name: IconName
 
 export const NAV = [
   { to: '/', label: 'Home', icon: 'home' as IconName },
-  { to: '/matches', label: 'Matches', icon: 'matches' as IconName },
   { to: '/chat', label: 'Chat', icon: 'chat' as IconName },
-  { to: '/profile', label: 'Profile', icon: 'profile' as IconName },
 ]

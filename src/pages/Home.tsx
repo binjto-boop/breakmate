@@ -1,100 +1,62 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { Screen, LargeTitle, Section, Cell, Button } from '../components/ui'
+import { Screen, Button } from '../components/ui'
 import Avatar from '../components/b/Avatar'
 import CountUp from '../components/b/CountUp'
-import { Stagger, StaggerItem, spring } from '../components/b/motion'
+import { spring } from '../components/b/motion'
 import { me, people, places } from '../data/mock'
 
 const FREE_COUNT = 12
 
-function greeting() {
-  const h = new Date().getHours()
-  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
-}
-
 export default function Home() {
   const nav = useNavigate()
+  const next = { p: people[0], when: '12:10', place: places[0] }
   return (
-    <Screen wide>
-      <LargeTitle title={`Hi, ${me.name}`} subtitle={greeting()} />
-      <p className="px-4 text-[17px] text-label-2 md:px-8">
-        <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-green align-middle" />
-        Free now until {me.freeUntil}
-      </p>
+    <Screen>
+      <div className="mx-auto max-w-md md:max-w-xl">
+        <header className="flex items-start justify-between px-4 pt-12 md:px-0 md:pt-14">
+          <div>
+            <h1 className="text-[34px] font-bold leading-tight tracking-tight">Hi, {me.name}</h1>
+            <p className="text-[17px] text-label-2">Free until {me.freeUntil}</p>
+          </div>
+          <Link to="/profile" aria-label="Profile" className="rounded-full transition active:scale-95 lg:hidden">
+            <Avatar src={me.photo} name={me.name} size={40} />
+          </Link>
+        </header>
 
-      <Stagger className="px-4 md:px-8 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-8">
-        <div>
-          <StaggerItem className="mt-6">
-            <div className="rounded-card bg-card p-5 md:p-6">
-              <p className="text-[22px] font-bold leading-tight">
-                <CountUp to={FREE_COUNT} /> people are free with you
-              </p>
-              <p className="mt-1 text-[15px] text-label-2">Same time, same campus.</p>
-              <div className="mt-4 flex items-center">
-                {people.map((p, i) => (
-                  <motion.div
-                    key={p.id}
-                    className={i ? '-ml-2.5' : ''}
-                    initial={{ opacity: 0, scale: 0.5, x: -12 }}
-                    animate={{ opacity: 1, scale: 1, x: 0 }}
-                    transition={{ ...spring, delay: 0.25 + i * 0.06 }}
-                  >
-                    <Avatar src={p.photo} name={p.name} size={40} ring />
-                  </motion.div>
-                ))}
-                <motion.span
-                  className="-ml-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-fill text-[13px] font-semibold ring-2 ring-card"
-                  initial={{ opacity: 0, scale: 0.5 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ ...spring, delay: 0.25 + people.length * 0.06 }}
-                >
-                  +{FREE_COUNT - people.length}
-                </motion.span>
-              </div>
-              <Button className="mt-5" onClick={() => nav('/pair')}>Pair</Button>
-            </div>
-          </StaggerItem>
-          <StaggerItem>
-            <p className="mt-4 px-4 text-[13px] text-label-2">
-              Not free then? <Link to="/timetable" className="text-tint hover:underline">Edit your timetable</Link>
-            </p>
-          </StaggerItem>
+        <div className="mx-4 mt-8 rounded-card bg-card p-6 md:mx-0">
+          <p className="text-[56px] font-bold leading-none tracking-tight"><CountUp to={FREE_COUNT} /></p>
+          <p className="mt-1 text-[17px] text-label-2">people free with you</p>
+          <div className="mt-5 flex items-center">
+            {people.slice(0, 3).map((p, i) => (
+              <motion.div
+                key={p.id}
+                className={i ? '-ml-2.5' : ''}
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ ...spring, delay: 0.2 + i * 0.06 }}
+              >
+                <Avatar src={p.photo} name={p.name} size={40} ring />
+              </motion.div>
+            ))}
+          </div>
+          <Button className="mt-6" onClick={() => nav('/pair')}>Pair</Button>
         </div>
 
-        <div>
-          <StaggerItem>
-            <Section flush header="Upcoming meetups">
-              {[{ p: people[0], what: 'Coffee with', when: 'Today 12:10', place: places[0] }, { p: people[1], what: 'Study with', when: 'Tomorrow 11:00', place: places[1] }].map(({ p, what, when, place }) => (
-                <Cell key={p.id} onClick={() => nav(`/meet/${p.id}`)}>
-                  <div className="flex items-center gap-3">
-                    <Avatar src={p.photo} name={p.name} size={40} />
-                    <div className="min-w-0">
-                      <p className="truncate font-medium">{what} {p.name}</p>
-                      <p className="text-[15px] text-label-2">{when}, {place.name}</p>
-                    </div>
-                  </div>
-                </Cell>
-              ))}
-            </Section>
-          </StaggerItem>
-          <StaggerItem className="hidden lg:block">
-            <Section flush header="Free now">
-              {people.map((p) => (
-                <Cell key={p.id} onClick={() => nav(`/meet/${p.id}`)} right={<span className="text-[15px] text-green">until {p.freeUntil}</span>}>
-                  <div className="flex items-center gap-3">
-                    <Avatar src={p.photo} name={p.name} size={36} />
-                    <div className="min-w-0">
-                      <p className="truncate font-medium">{p.name}</p>
-                      <p className="truncate text-[13px] text-label-2">{p.major}</p>
-                    </div>
-                  </div>
-                </Cell>
-              ))}
-            </Section>
-          </StaggerItem>
-        </div>
-      </Stagger>
+        {next && (
+          <button
+            onClick={() => nav(`/meet/${next.p.id}`)}
+            className="mx-4 mt-4 flex w-[calc(100%-2rem)] items-center gap-3 rounded-card bg-card p-3 text-left transition hover:bg-fill/50 active:scale-[0.98] md:mx-0 md:w-full"
+          >
+            <Avatar src={next.p.photo} name={next.p.name} size={40} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[17px] font-medium">{next.p.name}</span>
+              <span className="block text-[15px] text-label-2">{next.when}, {next.place.name}</span>
+            </span>
+            <span className="text-label-3">›</span>
+          </button>
+        )}
+      </div>
     </Screen>
   )
 }

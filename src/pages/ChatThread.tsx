@@ -38,7 +38,6 @@ function Thread({ personId }: { personId: string }) {
         <Avatar src={person.photo} name={person.name} size={36} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[17px] font-semibold leading-tight">{person.name}</p>
-          <p className="text-[12px] text-label-2">Free until {person.freeUntil}</p>
         </div>
       </header>
 

@@ -6,8 +6,7 @@ import { spring } from './b/motion'
 /** Phone bottom bar (hidden from 768px up, where Sidebar takes over). */
 export default function TabBar({ hidden = false }: { hidden?: boolean }) {
   if (hidden) return null
-  const left = NAV.slice(0, 2)
-  const right = NAV.slice(2)
+  const [home, chat] = NAV
   const tab = (t: (typeof NAV)[number]) => (
     <NavLink key={t.to} to={t.to} end={t.to === '/'} className={({ isActive }) => `relative flex flex-col items-center gap-0.5 rounded-xl py-1 ${isActive ? 'text-tint' : 'text-label-2'}`}>
       {({ isActive }) => (
@@ -21,8 +20,8 @@ export default function TabBar({ hidden = false }: { hidden?: boolean }) {
   )
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-separator bg-card/80 backdrop-blur-xl md:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-      <div className="mx-auto grid max-w-md grid-cols-5 items-end px-2 pt-1.5 pb-1">
-        {left.map(tab)}
+      <div className="mx-auto grid max-w-md grid-cols-3 items-end px-2 pt-1.5 pb-1">
+        {tab(home)}
         <NavLink to="/pair" aria-label="Pair" className="flex flex-col items-center text-label-2">
           {({ isActive }) => (
             <>
@@ -37,7 +36,7 @@ export default function TabBar({ hidden = false }: { hidden?: boolean }) {
             </>
           )}
         </NavLink>
-        {right.map(tab)}
+        {tab(chat)}
       </div>
     </nav>
   )

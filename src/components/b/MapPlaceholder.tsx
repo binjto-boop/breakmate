@@ -1,5 +1,5 @@
 /** Static stylised map. Replace with Leaflet later. The pin lives inside the SVG so it stays on the crossing when the map is cropped. */
-export default function MapPlaceholder({ label, className = 'h-52' }: { label: string; className?: string }) {
+export default function MapPlaceholder({ className = 'h-52' }: { className?: string }) {
   return (
     <div className={`relative overflow-hidden rounded-card bg-fill ${className}`}>
       <svg viewBox="0 0 360 208" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
@@ -22,7 +22,6 @@ export default function MapPlaceholder({ label, className = 'h-52' }: { label: s
           <circle cx="15" cy="14" r="5" fill="white" />
         </g>
       </svg>
-      <span className="absolute bottom-2 left-2 rounded-full bg-card/80 px-2.5 py-1 text-[12px] font-medium backdrop-blur">{label}</span>
     </div>
   )
 }

@@ -10,10 +10,9 @@ export default function Pair() {
   const [picked, setPicked] = useState<Activity | null>(null)
   return (
     <Screen wide>
-      <LargeTitle title="Pair" subtitle="Free until 13:00" />
+      <LargeTitle title="What do you want to do?" />
       <div className="px-4 md:px-8">
-        <h2 className="pt-2 text-[22px] font-semibold">What do you want to do?</h2>
-        <Stagger className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+        <Stagger className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
           {ACTIVITIES.map((a) => {
             const on = picked === a.id
             return (
