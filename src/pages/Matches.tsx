@@ -18,8 +18,10 @@ export default function Matches() {
 
   return (
     <Screen wide>
-      <LargeTitle title="Matches" subtitle={activity ? `${activity.emoji} ${activity.label}` : undefined} />
-      <p className="px-4 text-[15px] text-label-2 md:px-8">People free at the same time as you, best match first.</p>
+      <LargeTitle
+        title="Matches"
+        right={activity && <span className="mb-1.5 rounded-full bg-fill px-3 py-1 text-[15px]">{activity.emoji} {activity.label}</span>}
+      />
       <Stagger className="mt-4 grid gap-3 px-4 md:grid-cols-2 md:gap-4 md:px-8 xl:grid-cols-3">
         {ranked.map(({ p, shared }) => {
           const done = sent.has(p.id)
@@ -38,17 +40,14 @@ export default function Matches() {
                 <div className="flex items-center gap-3">
                   <Avatar src={p.photo} name={p.name} size={64} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[20px] font-semibold">{p.name}, {p.age}</p>
+                    <p className="truncate text-[20px] font-semibold">{p.name}</p>
                     <p className="truncate text-[15px] text-label-2">{p.major}</p>
-                    <p className="text-[15px] text-green">Free until {p.freeUntil}</p>
+                    <p className="text-[13px] text-label-2">until {p.freeUntil}</p>
                   </div>
                 </div>
                 <div className="mt-3 flex flex-1 flex-wrap content-start gap-1.5">
-                  {shared.map((i) => (
+                  {shared.slice(0, 2).map((i) => (
                     <span key={i} className="rounded-full bg-tint/15 px-3 py-1 text-[13px] font-medium text-tint">{i}</span>
-                  ))}
-                  {p.interests.filter((i) => !shared.includes(i)).map((i) => (
-                    <span key={i} className="rounded-full bg-fill px-3 py-1 text-[13px] text-label-2">{i}</span>
                   ))}
                 </div>
                 <button
