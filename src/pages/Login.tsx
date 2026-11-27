@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Btn } from '../components/a/kit'
-import { focusRing, useSpring } from '../components/a/style'
+import { useSpring } from '../components/a/style'
 
 export default function Login() {
   const nav = useNavigate()
@@ -23,7 +23,7 @@ export default function Login() {
             ☕️
           </motion.div>
           <h1 className="text-[34px] font-bold tracking-tight">Breakmate</h1>
-          <p className="mt-2 max-w-xs text-[17px] text-label-2">Find someone to spend your free period with.</p>
+          <p className="mt-2 max-w-xs text-[17px] text-label-2">Meet someone in your free period.</p>
         </div>
 
         <div>
@@ -58,7 +58,6 @@ export default function Login() {
             {emailMode ? (
               <>
                 <Btn disabled={!email.includes('@')} onClick={() => nav('/setup')}>Continue</Btn>
-                <Btn variant="plain" className="h-11" onClick={() => setEmailMode(false)}>Back</Btn>
               </>
             ) : (
               <>
@@ -67,9 +66,6 @@ export default function Login() {
               </>
             )}
           </div>
-          <p className="px-4 pt-4 text-center text-[13px] text-label-2">
-            By continuing you agree to the <span className={`cursor-pointer rounded text-tint ${focusRing}`}>Terms</span> and Privacy Policy.
-          </p>
         </div>
       </div>
     </div>

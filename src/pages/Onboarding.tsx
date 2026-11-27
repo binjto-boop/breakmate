@@ -17,7 +17,7 @@ const slides: { icon: ReactNode; title: string; text: string }[] = [
       </svg>
     ),
     title: 'Never wait alone',
-    text: 'Breakmate finds another student who is free at the same time as you, so your break is better together.',
+    text: 'Meet someone who is free like you.',
   },
   {
     icon: (
@@ -26,8 +26,8 @@ const slides: { icon: ReactNode; title: string; text: string }[] = [
         <path d="M12 7v5l3 2" />
       </svg>
     ),
-    title: 'Matched by free period',
-    text: 'Add your timetable once. When you are free, we show who else is free, then you pick an activity and say hi.',
+    title: 'Matched by free time',
+    text: 'Add your free periods once.',
   },
   {
     icon: (
@@ -37,7 +37,7 @@ const slides: { icon: ReactNode; title: string; text: string }[] = [
       </svg>
     ),
     title: 'Meet nearby',
-    text: 'Allow your location so we can suggest a spot on campus close to both of you. We only use it while you use the app.',
+    text: 'We pick a spot close to you both.',
   },
 ]
 
@@ -89,13 +89,7 @@ export default function Onboarding() {
   return (
     <div className="min-h-dvh bg-bg lg:flex lg:items-center lg:justify-center lg:p-10" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col pb-8 lg:min-h-0 lg:max-w-4xl lg:rounded-[24px] lg:bg-card lg:p-12 lg:pb-10 lg:shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
-        <div className="flex h-14 items-center justify-end px-4 lg:absolute lg:right-6 lg:top-6 lg:h-auto lg:p-0">
-          {!last && (
-            <button onClick={() => nav('/login')} className={`cursor-pointer rounded-md px-1 text-[17px] text-tint transition hover:opacity-70 active:opacity-50 ${focusRing}`}>
-              Skip
-            </button>
-          )}
-        </div>
+        <div className="h-14 lg:hidden" />
 
         <div ref={viewport} className="flex-1 overflow-hidden lg:flex-none">
           <motion.div

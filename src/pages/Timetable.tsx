@@ -67,9 +67,7 @@ export default function Timetable() {
     <Screen>
       <LargeTitle title="Free periods" />
       <div className="px-4 lg:mx-auto lg:max-w-3xl lg:px-8">
-        <p className="text-[15px] text-label-2 lg:text-[17px]">Tap or drag over the hours when you have no class.</p>
-
-        <div className="mt-4 rounded-card bg-card p-3 lg:p-6">
+        <div className="mt-2 rounded-card bg-card p-3 lg:p-6">
           <div
             className="grid touch-none select-none grid-cols-[2.5rem_repeat(5,1fr)] gap-1 lg:grid-cols-[3.5rem_repeat(5,1fr)] lg:gap-1.5"
             onPointerDown={down}
@@ -88,13 +86,9 @@ export default function Timetable() {
           </div>
         </div>
 
-        <div className="mt-3 flex items-center gap-2 px-1 text-[13px] text-label-2 lg:text-[15px]">
-          <span className="h-3 w-3 rounded bg-tint" /> Free
-          <span className="ml-3 h-3 w-3 rounded bg-fill" /> Busy
-          <span className="ml-auto">
-            <motion.span className="tabular-nums font-semibold text-label">{shown}</motion.span> hours free this week
-          </span>
-        </div>
+        <p className="mt-3 px-1 text-right text-[13px] text-label-2">
+          <motion.span className="tabular-nums">{shown}</motion.span> hours free
+        </p>
 
         <div className="mt-6 lg:ml-auto lg:w-60">
           <Btn onClick={() => nav('/')}>Done</Btn>

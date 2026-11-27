@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Btn, Field, Group, Tag, fieldInput } from '../components/a/kit'
 import { focusRing, useSpring } from '../components/a/style'
 
-const INTERESTS = ['Coding', 'Design', 'Guitar', 'Football', 'Coffee', 'Photography', 'Chess', 'Gaming', 'Hiking', 'Music', 'Reading', 'Movies', 'Startups', 'Fitness']
+const INTERESTS = ['Coding', 'Design', 'Music', 'Football', 'Gaming', 'Coffee', 'Reading', 'Fitness']
 
 export default function ProfileSetup() {
   const nav = useNavigate()
@@ -16,6 +16,7 @@ export default function ProfileSetup() {
   const [uni, setUni] = useState('')
   const [major, setMajor] = useState('')
   const [interests, setInterests] = useState<string[]>([])
+  const [showSocials, setShowSocials] = useState(false)
   const [instagram, setInstagram] = useState('')
   const [x, setX] = useState('')
   const [linkedin, setLinkedin] = useState('')
@@ -39,7 +40,6 @@ export default function ProfileSetup() {
     <div className="min-h-dvh bg-bg pb-10" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <div className="mx-auto w-full max-w-md px-4 lg:max-w-[560px] lg:py-12">
         <h1 className="pt-12 pb-2 text-[34px] font-bold leading-tight tracking-tight lg:pt-0">Your profile</h1>
-        <p className="hidden pb-2 text-[17px] text-label-2 lg:block">Tell people who they are about to meet.</p>
 
         <div className="mt-4 flex flex-col items-center lg:flex-row lg:items-center lg:gap-6">
           <div className="flex flex-col items-center">
@@ -86,7 +86,7 @@ export default function ProfileSetup() {
           <Field label="Major"><input className={fieldInput} placeholder="Required" value={major} onChange={(e) => setMajor(e.target.value)} /></Field>
         </Group>
 
-        <Group className="mt-6" header="Interests" footer="Pick a few. They help you start a conversation.">
+        <Group className="mt-6">
           <div className="flex flex-wrap gap-2 p-4">
             {INTERESTS.map((t) => (
               <Tag key={t} selected={interests.includes(t)} onClick={() => toggle(t)}>{t}</Tag>
@@ -94,11 +94,21 @@ export default function ProfileSetup() {
           </div>
         </Group>
 
-        <Group className="mt-6" header="Socials (optional)">
+        <AnimatePresence initial={false}>
+          {showSocials ? (
+            <motion.div key="socials" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} transition={spring} className="overflow-hidden">
+              <Group className="mt-6">
           <Field label="Instagram"><input className={fieldInput} placeholder="@username" autoCapitalize="none" value={instagram} onChange={(e) => setInstagram(e.target.value)} /></Field>
           <Field label="X"><input className={fieldInput} placeholder="@username" autoCapitalize="none" value={x} onChange={(e) => setX(e.target.value)} /></Field>
           <Field label="LinkedIn"><input className={fieldInput} placeholder="Profile name" autoCapitalize="none" value={linkedin} onChange={(e) => setLinkedin(e.target.value)} /></Field>
-        </Group>
+              </Group>
+            </motion.div>
+          ) : (
+            <button onClick={() => setShowSocials(true)} className={`mt-5 cursor-pointer rounded px-1 text-[17px] text-tint hover:opacity-70 ${focusRing}`}>
+              Add socials
+            </button>
+          )}
+        </AnimatePresence>
 
         <div className="mt-8">
           <Btn disabled={!ready} onClick={() => nav('/timetable')}>Next</Btn>
