@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Button } from '../components/ui'
 import { FlowShell } from '../components/a/FlowShell'
 import { useSpring } from '../components/a/style'
+import Logo from '../components/Logo'
 
 export default function Login() {
   const nav = useNavigate()
@@ -49,8 +50,8 @@ export default function Login() {
       }
     >
       <div className="flex flex-col items-center px-8 text-center">
-        <motion.div initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="flex h-28 w-28 items-center justify-center rounded-[28px] bg-tint text-[56px]">
-          ☕️
+        <motion.div initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="drop-shadow-sm">
+          <Logo size={112} />
         </motion.div>
         <h1 className="mt-8 text-[34px] font-bold leading-tight tracking-tight">Breakmate</h1>
         <p className="mt-2 text-[17px] text-label-2">Meet someone in your free period.</p>
