@@ -21,7 +21,7 @@ export default function Sidebar() {
           <NavLink
             to="/pair"
             aria-label="Pair"
-            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-tint text-[16px] font-semibold text-white transition hover:brightness-110"
+            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-tint text-[17px] font-semibold text-white transition hover:brightness-110"
           >
             <Icon name="plus" size={20} stroke={2.4} />
             <span className="hidden lg:inline">Pair</span>
@@ -41,7 +41,7 @@ export default function Sidebar() {
               <>
                 {isActive && <motion.span layoutId="side-active" transition={spring} className="absolute inset-0 rounded-xl bg-tint/12" />}
                 <span className="relative"><Icon name={t.icon} size={22} /></span>
-                <span className="relative hidden text-[16px] font-medium lg:inline">{t.label}</span>
+                <span className="relative hidden text-[17px] font-medium lg:inline">{t.label}</span>
               </>
             )}
           </NavLink>
@@ -49,7 +49,7 @@ export default function Sidebar() {
       </nav>
       <Link to="/profile" className="m-3 flex items-center justify-center gap-3 rounded-xl p-2 transition-colors hover:bg-fill/50 lg:justify-start">
         <Avatar src={me.photo} name={me.name} size={32} />
-        <span className="hidden text-[16px] font-medium lg:inline">{me.name}</span>
+        <span className="hidden text-[17px] font-medium lg:inline">{me.name}</span>
       </Link>
     </aside>
   )

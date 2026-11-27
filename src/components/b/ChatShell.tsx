@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { Card, LargeTitle, rowClass, rowInteractive } from '../ui'
 import Avatar from './Avatar'
 import { Stagger, StaggerItem } from './motion'
 import { useThreads } from './chatStore'
@@ -9,32 +10,29 @@ function ChatListPane({ activeId }: { activeId?: string }) {
   const threads = useThreads()
   return (
     <>
-      <header className="px-4 pt-12 pb-2 md:px-8 md:pt-10 lg:px-5">
-        <h1 className="text-[34px] font-bold leading-tight tracking-tight">Chat</h1>
-      </header>
-      <Stagger className="mx-4 mt-2 overflow-hidden rounded-card bg-card md:mx-8 lg:mx-4">
-        {Object.entries(threads).map(([personId, msgs]) => {
-          const p = people.find((x) => x.id === personId)
-          const last = msgs[msgs.length - 1]
-          if (!p || !last) return null
-          return (
-            <StaggerItem key={personId} className="[&:not(:first-child)]:border-t [&:not(:first-child)]:border-separator">
-              <Link
-                to={`/chat/${p.id}`}
-                className={`flex w-full items-center gap-3 px-4 py-3 transition-colors hover:bg-fill/50 active:bg-fill ${activeId === p.id ? 'lg:bg-fill' : ''}`}
-              >
-                <Avatar src={p.photo} name={p.name} size={52} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <p className="truncate text-[17px] font-semibold">{p.name}</p>
-                    <span className="shrink-0 text-[14px] text-label-2">{last.time}</span>
+      <LargeTitle title="Chat" />
+      <Stagger>
+        <Card padded={false}>
+          {Object.entries(threads).map(([personId, msgs]) => {
+            const p = people.find((x) => x.id === personId)
+            const last = msgs[msgs.length - 1]
+            if (!p || !last) return null
+            return (
+              <StaggerItem key={personId}>
+                <Link to={`/chat/${p.id}`} className={`${rowClass} ${rowInteractive} !py-3 ${activeId === p.id ? 'lg:bg-fill' : ''}`}>
+                  <Avatar src={p.photo} name={p.name} size={44} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="truncate text-[17px] font-semibold">{p.name}</p>
+                      <span className="shrink-0 text-[13px] text-label-2">{last.time}</span>
+                    </div>
+                    <p className="truncate text-[15px] text-label-2">{last.from === 'me' ? 'You: ' : ''}{last.text}</p>
                   </div>
-                  <p className="truncate text-[15px] text-label-2">{last.from === 'me' ? 'You: ' : ''}{last.text}</p>
-                </div>
-              </Link>
-            </StaggerItem>
-          )
-        })}
+                </Link>
+              </StaggerItem>
+            )
+          })}
+        </Card>
       </Stagger>
     </>
   )
@@ -44,12 +42,15 @@ function ChatListPane({ activeId }: { activeId?: string }) {
 export default function ChatShell({ activeId, children }: { activeId?: string; children?: ReactNode }) {
   return (
     <div className="flex h-full">
-      <div className={`${activeId ? 'hidden lg:block' : 'block'} w-full overflow-y-auto bg-bg pb-28 md:pb-10 lg:w-[340px] lg:shrink-0 lg:border-r lg:border-separator`}>
+      <div
+        className={`${activeId ? 'hidden lg:block' : 'block'} mx-auto w-full max-w-md overflow-y-auto bg-bg px-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:max-w-2xl md:px-8 md:pb-10 lg:mx-0 lg:w-[360px] lg:max-w-none lg:shrink-0 lg:border-r lg:border-separator lg:px-4`}
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
         <ChatListPane activeId={activeId} />
       </div>
       <div className={`${activeId ? 'flex' : 'hidden lg:flex'} min-w-0 flex-1 flex-col bg-bg`}>
         {children ?? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-2 text-label-3">
+          <div className="flex flex-1 items-center justify-center">
             <p className="text-[17px] text-label-2">Pick a chat</p>
           </div>
         )}

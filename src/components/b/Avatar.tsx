@@ -1,4 +1,5 @@
-export default function Avatar({ src, name, size = 40, ring = false }: { src: string; name: string; size?: number; ring?: boolean }) {
+/** Three sizes only: 32 (stacks, small rows), 44 (headers, list rows), 96 (profile). */
+export default function Avatar({ src, name, size = 44, ring = false }: { src: string; name: string; size?: 32 | 44 | 96; ring?: boolean }) {
   return (
     <img
       src={src}
