@@ -1,5 +1,9 @@
+import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import TabBar from './components/TabBar'
+import Sidebar from './components/Sidebar'
+import { useMediaQuery } from './components/b/useMediaQuery'
 import Onboarding from './pages/Onboarding'
 import Login from './pages/Login'
 import ProfileSetup from './pages/ProfileSetup'
@@ -12,36 +16,63 @@ import Meet from './pages/Meet'
 import ChatList from './pages/ChatList'
 import ChatThread from './pages/ChatThread'
 
-// Screens without the bottom tab bar.
-const NO_TABS = ['/welcome', '/login', '/setup']
+// Full-screen flows: no tab bar and no sidebar.
+const FULLSCREEN = ['/welcome', '/login', '/setup']
+
+const variants = {
+  initial: (push: boolean) => ({ opacity: 0, x: push ? 48 : 0, y: push ? 0 : 10 }),
+  animate: { opacity: 1, x: 0, y: 0, transition: { opacity: { duration: 0.2 }, default: { type: 'spring' as const, stiffness: 420, damping: 36 } } },
+  exit: { opacity: 0, transition: { duration: 0.1 } },
+}
 
 function Shell() {
-  const { pathname } = useLocation()
-  const showTabs = !NO_TABS.includes(pathname) && !pathname.startsWith('/chat/')
+  const location = useLocation()
+  const { pathname } = location
+  const desktop = useMediaQuery('(min-width: 1024px)')
+  const fullscreen = FULLSCREEN.includes(pathname)
+  const inThread = pathname.startsWith('/chat/')
+  // Phone and tablet: chat threads and meetups slide in from the right.
+  const push = !desktop && /^\/(chat|meet)\/[^/]+$/.test(pathname)
+  // Desktop chat is two panes, so moving between chats must not replay the page transition.
+  const key = desktop && pathname.startsWith('/chat') ? '/chat' : pathname
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [key])
+
   return (
     <>
-      <Routes>
-        <Route path="/welcome" element={<Onboarding />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/setup" element={<ProfileSetup />} />
-        <Route path="/timetable" element={<Timetable />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/" element={<Home />} />
-        <Route path="/pair" element={<Pair />} />
-        <Route path="/matches" element={<Matches />} />
-        <Route path="/meet/:id" element={<Meet />} />
-        <Route path="/chat" element={<ChatList />} />
-        <Route path="/chat/:id" element={<ChatThread />} />
-      </Routes>
-      {showTabs && <TabBar />}
+      {!fullscreen && <Sidebar />}
+      <main className={`h-full ${fullscreen ? '' : 'md:pl-20 lg:pl-64'}`}>
+        <AnimatePresence mode="wait" initial={false} custom={push}>
+          <motion.div key={key} custom={push} variants={variants} initial="initial" animate="animate" exit="exit" className="h-full">
+            <Routes location={location}>
+              <Route path="/welcome" element={<Onboarding />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/setup" element={<ProfileSetup />} />
+              <Route path="/timetable" element={<Timetable />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/" element={<Home />} />
+              <Route path="/pair" element={<Pair />} />
+              <Route path="/matches" element={<Matches />} />
+              <Route path="/meet/:id" element={<Meet />} />
+              <Route path="/chat" element={<ChatList />} />
+              <Route path="/chat/:id" element={<ChatThread />} />
+            </Routes>
+          </motion.div>
+        </AnimatePresence>
+      </main>
+      {!fullscreen && <TabBar hidden={inThread} />}
     </>
   )
 }
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Shell />
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <Shell />
+      </BrowserRouter>
+    </MotionConfig>
   )
 }
