@@ -13,7 +13,7 @@ export default function Sidebar() {
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
       <div className="flex items-center justify-center gap-2.5 px-4 pt-8 pb-6 lg:justify-start lg:px-6">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-tint text-[18px] font-bold text-white">B</span>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-tint text-[17px] font-bold text-white">B</span>
         <span className="hidden text-[22px] font-bold tracking-tight lg:block">Breakmate</span>
       </div>
       <nav className="flex flex-1 flex-col gap-1 px-3">
