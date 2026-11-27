@@ -1,24 +1,14 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Screen, LargeTitle, Section, Cell, Button, Chip } from '../components/ui'
+import { AnimatePresence, motion } from 'motion/react'
+import { Btn, Field, Group, Tag, fieldInput } from '../components/a/kit'
+import { focusRing, useSpring } from '../components/a/style'
 
 const INTERESTS = ['Coding', 'Design', 'Guitar', 'Football', 'Coffee', 'Photography', 'Chess', 'Gaming', 'Hiking', 'Music', 'Reading', 'Movies', 'Startups', 'Fitness']
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <Cell>
-      <label className="flex items-center gap-3">
-        <span className="w-24 shrink-0">{label}</span>
-        {children}
-      </label>
-    </Cell>
-  )
-}
-
-const input = 'min-w-0 flex-1 bg-transparent text-right text-[17px] text-label outline-none placeholder:text-label-3'
-
 export default function ProfileSetup() {
   const nav = useNavigate()
+  const spring = useSpring(380, 30)
   const fileRef = useRef<HTMLInputElement>(null)
   const [photo, setPhoto] = useState<string | null>(null)
   const [name, setName] = useState('')
@@ -43,47 +33,77 @@ export default function ProfileSetup() {
     setInterests((l) => (l.includes(tag) ? l.filter((t) => t !== tag) : [...l, tag]))
   }
 
+  const ready = name.trim().length > 0
+
   return (
-    <Screen tabBar={false}>
-      <LargeTitle title="Your profile" />
-      <div className="mt-2 flex flex-col items-center">
-        <button
-          onClick={() => fileRef.current?.click()}
-          className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full bg-fill text-[15px] text-tint transition active:scale-[0.98]"
-          aria-label="Choose photo"
-        >
-          {photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : 'Add photo'}
-        </button>
-        {photo && (
-          <button onClick={() => fileRef.current?.click()} className="mt-2 text-[15px] text-tint">Change photo</button>
-        )}
-        <input ref={fileRef} type="file" accept="image/*" onChange={pick} className="hidden" />
-      </div>
+    <div className="min-h-dvh bg-bg pb-10" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      <div className="mx-auto w-full max-w-md px-4 lg:max-w-[560px] lg:py-12">
+        <h1 className="pt-12 pb-2 text-[34px] font-bold leading-tight tracking-tight lg:pt-0">Your profile</h1>
+        <p className="hidden pb-2 text-[17px] text-label-2 lg:block">Tell people who they are about to meet.</p>
 
-      <Section>
-        <Field label="Name"><input className={input} placeholder="Required" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" /></Field>
-        <Field label="Age"><input className={input} placeholder="Required" inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, '').slice(0, 2))} /></Field>
-        <Field label="University"><input className={input} placeholder="Required" value={uni} onChange={(e) => setUni(e.target.value)} /></Field>
-        <Field label="Major"><input className={input} placeholder="Required" value={major} onChange={(e) => setMajor(e.target.value)} /></Field>
-      </Section>
+        <div className="mt-4 flex flex-col items-center lg:flex-row lg:items-center lg:gap-6">
+          <div className="flex flex-col items-center">
+            <button
+              onClick={() => fileRef.current?.click()}
+              className={`relative flex h-28 w-28 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-fill text-[15px] text-tint transition hover:bg-fill/70 active:scale-[0.98] ${focusRing}`}
+              aria-label="Choose photo"
+            >
+              <AnimatePresence>
+                {photo ? (
+                  <motion.img
+                    key={photo}
+                    src={photo}
+                    alt=""
+                    initial={{ opacity: 0, scale: 1.15 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={spring}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                ) : (
+                  <span>Add photo</span>
+                )}
+              </AnimatePresence>
+            </button>
+            {photo && (
+              <button onClick={() => fileRef.current?.click()} className={`mt-2 cursor-pointer rounded text-[15px] text-tint hover:opacity-70 lg:hidden ${focusRing}`}>
+                Change photo
+              </button>
+            )}
+            <input ref={fileRef} type="file" accept="image/*" onChange={pick} className="hidden" />
+          </div>
 
-      <Section header="Interests" footer="Pick a few. They help you start a conversation.">
-        <div className="flex flex-wrap gap-2 p-4">
-          {INTERESTS.map((t) => (
-            <Chip key={t} selected={interests.includes(t)} onClick={() => toggle(t)}>{t}</Chip>
-          ))}
+          <div className="mt-6 w-full lg:mt-0 lg:flex-1">
+            <Group>
+              <Field label="Name"><input className={fieldInput} placeholder="Required" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" /></Field>
+              <Field label="Age"><input className={fieldInput} placeholder="Required" inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, '').slice(0, 2))} /></Field>
+            </Group>
+          </div>
         </div>
-      </Section>
 
-      <Section header="Socials (optional)">
-        <Field label="Instagram"><input className={input} placeholder="@username" autoCapitalize="none" value={instagram} onChange={(e) => setInstagram(e.target.value)} /></Field>
-        <Field label="X"><input className={input} placeholder="@username" autoCapitalize="none" value={x} onChange={(e) => setX(e.target.value)} /></Field>
-        <Field label="LinkedIn"><input className={input} placeholder="Profile name" autoCapitalize="none" value={linkedin} onChange={(e) => setLinkedin(e.target.value)} /></Field>
-      </Section>
+        <Group className="mt-6">
+          <Field label="University"><input className={fieldInput} placeholder="Required" value={uni} onChange={(e) => setUni(e.target.value)} /></Field>
+          <Field label="Major"><input className={fieldInput} placeholder="Required" value={major} onChange={(e) => setMajor(e.target.value)} /></Field>
+        </Group>
 
-      <div className="mx-4 mt-8">
-        <Button disabled={!name.trim()} onClick={() => nav('/timetable')}>Next</Button>
+        <Group className="mt-6" header="Interests" footer="Pick a few. They help you start a conversation.">
+          <div className="flex flex-wrap gap-2 p-4">
+            {INTERESTS.map((t) => (
+              <Tag key={t} selected={interests.includes(t)} onClick={() => toggle(t)}>{t}</Tag>
+            ))}
+          </div>
+        </Group>
+
+        <Group className="mt-6" header="Socials (optional)">
+          <Field label="Instagram"><input className={fieldInput} placeholder="@username" autoCapitalize="none" value={instagram} onChange={(e) => setInstagram(e.target.value)} /></Field>
+          <Field label="X"><input className={fieldInput} placeholder="@username" autoCapitalize="none" value={x} onChange={(e) => setX(e.target.value)} /></Field>
+          <Field label="LinkedIn"><input className={fieldInput} placeholder="Profile name" autoCapitalize="none" value={linkedin} onChange={(e) => setLinkedin(e.target.value)} /></Field>
+        </Group>
+
+        <div className="mt-8">
+          <Btn disabled={!ready} onClick={() => nav('/timetable')}>Next</Btn>
+        </div>
       </div>
-    </Screen>
+    </div>
   )
 }
