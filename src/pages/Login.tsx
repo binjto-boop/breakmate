@@ -4,14 +4,16 @@ import { AnimatePresence, motion } from 'motion/react'
 import { FlowShell } from '../components/a/FlowShell'
 import { useSpring } from '../components/a/style'
 import Logo from '../components/Logo'
+import { signIn } from '../data/db'
 import { GoogleMark, LinkedInMark, SignInButton, type SignInState } from '../components/a/SignInButton'
 
 type Provider = 'google' | 'linkedin' | 'email'
 
 // Demo only: nothing is really signed in.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-function fakeSignIn(_provider: Provider, _email?: string) {
-  // TODO: call signIn from src/data/db.ts
+// Demo sign-in: no real auth, just creates a fresh local account.
+function fakeSignIn(provider: Provider, email?: string) {
+  signIn(provider, email)
 }
 
 export default function Login() {
