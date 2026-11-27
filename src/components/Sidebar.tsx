@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { motion } from 'motion/react'
+import Logo from './Logo'
 import Icon, { NAV } from './b/icons'
 import { spring } from './b/motion'
 import Avatar from './b/Avatar'
@@ -17,8 +18,8 @@ export default function Sidebar() {
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
       <div className="flex items-center justify-center gap-2.5 px-4 pt-8 pb-6 lg:justify-start lg:px-6">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-tint text-[17px] font-bold text-white">B</span>
-        <span className="hidden text-[22px] font-bold tracking-tight lg:block">Breakmate</span>
+        <span className="lg:hidden"><Logo size={36} /></span>
+        <span className="hidden lg:block"><Logo size={36} wordmark /></span>
       </div>
       <nav className="flex flex-1 flex-col gap-1 px-3">
         <motion.div whileTap={{ scale: 0.96 }} transition={spring} className="mb-4">
