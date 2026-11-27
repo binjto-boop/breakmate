@@ -1,6 +1,8 @@
 # Breakmate
 
-An app that helps students meet each other during their free periods.
+Meet a student who is free when you are. Breakmate matches you by free period and suggests where to meet.
+
+Γνώρισε έναν φοιτητή που είναι ελεύθερος την ίδια ώρα με σένα. Το Breakmate σε ταιριάζει με βάση τα κενά σου και προτείνει πού να βρεθείτε.
 
 ## Features
 
