@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/* Apple-like design tokens. Use these via Tailwind classes, e.g. bg-bg, text-label, text-tint. */
+@theme {
+  --color-bg: #f2f2f7;          /* grouped background */
+  --color-card: #ffffff;        /* cells and cards */
+  --color-label: #000000;       /* primary text */
+  --color-label-2: #3c3c4399;   /* secondary text */
+  --color-label-3: #3c3c434d;   /* tertiary text, placeholders */
+  --color-separator: #3c3c4336;
+  --color-fill: #78788029;      /* inputs, chips */
+  --color-tint: #007aff;        /* system blue: buttons, links */
+  --color-green: #34c759;
+  --color-red: #ff3b30;
+  --color-orange: #ff9500;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --radius-card: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #000000;
+    --color-card: #1c1c1e;
+    --color-label: #ffffff;
+    --color-label-2: #ebebf599;
+    --color-label-3: #ebebf54d;
+    --color-separator: #54545899;
+    --color-fill: #7878805c;
+    --color-tint: #0a84ff;
+    --color-green: #30d158;
+    --color-red: #ff453a;
+    --color-orange: #ff9f0a;
+  }
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-label);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
