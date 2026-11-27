@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { Btn } from '../components/a/kit'
+import { Button } from '../components/ui'
+import { FlowShell } from '../components/a/FlowShell'
 import { useSpring } from '../components/a/style'
 
 export default function Login() {
@@ -9,35 +10,18 @@ export default function Login() {
   const spring = useSpring(380, 36)
   const [emailMode, setEmailMode] = useState(false)
   const [email, setEmail] = useState('')
+  const valid = email.includes('@')
 
   return (
-    <div className="min-h-dvh bg-bg lg:flex lg:items-center lg:justify-center lg:p-10" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-8 lg:min-h-0 lg:w-[400px] lg:rounded-[24px] lg:bg-card lg:px-8 lg:py-12 lg:shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
-        <div className="flex flex-1 flex-col items-center justify-center py-10 text-center lg:flex-none lg:py-0 lg:pb-10">
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={spring}
-            className="mb-6 flex h-24 w-24 items-center justify-center rounded-[24px] bg-tint text-[48px]"
-          >
-            ☕️
-          </motion.div>
-          <h1 className="text-[34px] font-bold tracking-tight">Breakmate</h1>
-          <p className="mt-2 max-w-xs text-[17px] text-label-2">Meet someone in your free period.</p>
-        </div>
-
-        <div>
+    <FlowShell
+      step={3}
+      onBack={() => (emailMode ? setEmailMode(false) : nav('/welcome'))}
+      footer={
+        <>
           <AnimatePresence initial={false}>
             {emailMode && (
-              <motion.div
-                key="email"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={spring}
-                className="overflow-hidden"
-              >
-                <div className="mb-3 overflow-hidden rounded-card bg-fill focus-within:ring-2 focus-within:ring-tint">
+              <motion.div key="email" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={spring} className="overflow-hidden">
+                <div className="mb-2 overflow-hidden rounded-2xl bg-fill focus-within:ring-2 focus-within:ring-tint">
                   <input
                     autoFocus
                     type="email"
@@ -46,28 +30,31 @@ export default function Login() {
                     placeholder="University email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && email.includes('@') && nav('/setup')}
-                    className="h-12 w-full bg-transparent px-4 text-[17px] outline-none placeholder:text-label-3"
+                    onKeyDown={(e) => e.key === 'Enter' && valid && nav('/setup')}
+                    className="h-[50px] w-full bg-transparent px-4 text-[17px] outline-none placeholder:text-label-3"
                   />
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-
-          <div className="space-y-3">
-            {emailMode ? (
-              <>
-                <Btn disabled={!email.includes('@')} onClick={() => nav('/setup')}>Continue</Btn>
-              </>
-            ) : (
-              <>
-                <Btn onClick={() => nav('/setup')}>Continue with Google</Btn>
-                <Btn variant="tinted" onClick={() => setEmailMode(true)}>Continue with email</Btn>
-              </>
-            )}
-          </div>
-        </div>
+          {emailMode ? (
+            <Button disabled={!valid} onClick={() => nav('/setup')}>Continue</Button>
+          ) : (
+            <>
+              <Button onClick={() => nav('/setup')}>Continue with Google</Button>
+              <Button variant="tinted" onClick={() => setEmailMode(true)}>Continue with email</Button>
+            </>
+          )}
+        </>
+      }
+    >
+      <div className="flex flex-col items-center px-8 text-center">
+        <motion.div initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={spring} className="flex h-28 w-28 items-center justify-center rounded-[28px] bg-tint text-[56px]">
+          ☕️
+        </motion.div>
+        <h1 className="mt-8 text-[34px] font-bold leading-tight tracking-tight">Breakmate</h1>
+        <p className="mt-2 text-[17px] text-label-2">Meet someone in your free period.</p>
       </div>
-    </div>
+    </FlowShell>
   )
 }
