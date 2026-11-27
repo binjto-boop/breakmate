@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import Avatar from '../components/b/Avatar'
 import ChatShell from '../components/b/ChatShell'
-import { sendMessage, useThreads } from '../components/b/chatStore'
+import { sendMessage, setActiveThread, useThreads, useTyping } from '../components/b/chatStore'
 import { spring } from '../components/b/motion'
 import { people } from '../data/mock'
 
@@ -11,6 +11,7 @@ function Thread({ personId }: { personId: string }) {
   const nav = useNavigate()
   const person = people.find((p) => p.id === personId) ?? people[0]
   const messages = useThreads()[person.id] ?? []
+  const typing = useTyping(person.id)
   const [text, setText] = useState('')
   const scroller = useRef<HTMLDivElement>(null)
   const first = useRef(true)
@@ -20,7 +21,12 @@ function Thread({ personId }: { personId: string }) {
     if (!el) return
     el.scrollTo({ top: el.scrollHeight, behavior: first.current ? 'auto' : 'smooth' })
     first.current = false
-  }, [messages.length])
+  }, [messages.length, typing])
+
+  useEffect(() => {
+    setActiveThread(person.id)
+    return () => setActiveThread(null)
+  }, [person.id])
 
   function send() {
     const t = text.trim()
@@ -61,6 +67,31 @@ function Thread({ personId }: { personId: string }) {
               </motion.div>
             )
           })}
+        </AnimatePresence>
+        <AnimatePresence>
+          {typing && (
+            <motion.div
+              key="typing"
+              initial={{ opacity: 0, y: 12, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={spring}
+              style={{ originX: 0, originY: 1 }}
+              className="flex justify-start"
+              aria-label={`${person.name} is typing`}
+            >
+              <div className="flex items-center gap-1 rounded-[18px] bg-fill px-4 py-3.5">
+                {[0, 1, 2].map((i) => (
+                  <motion.span
+                    key={i}
+                    className="h-2 w-2 rounded-full bg-label-3"
+                    animate={{ y: [0, -4, 0], opacity: [0.5, 1, 0.5] }}
+                    transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15, ease: 'easeInOut' }}
+                  />
+                ))}
+              </div>
+            </motion.div>
+          )}
         </AnimatePresence>
       </div>
 

@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom'
 import { Card, LargeTitle, rowClass, rowInteractive } from '../ui'
 import Avatar from './Avatar'
 import { Stagger, StaggerItem } from './motion'
-import { useThreads } from './chatStore'
+import { useThreads, useUnread } from './chatStore'
 import { people } from '../../data/mock'
 
 function ChatListPane({ activeId }: { activeId?: string }) {
   const threads = useThreads()
+  const unread = useUnread()
   return (
     <>
       <LargeTitle title="Chat" />
@@ -23,7 +24,7 @@ function ChatListPane({ activeId }: { activeId?: string }) {
                   <Avatar src={p.photo} name={p.name} size={44} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="truncate text-[17px] font-semibold">{p.name}</p>
+                      <p className="flex items-center gap-2 truncate text-[17px] font-semibold">{p.name}{unread[p.id] && <span className="h-2 w-2 shrink-0 rounded-full bg-tint" aria-label="Unread" />}</p>
                       <span className="shrink-0 text-[13px] text-label-2">{last.time}</span>
                     </div>
                     <p className="truncate text-[15px] text-label-2">{last.from === 'me' ? 'You: ' : ''}{last.text}</p>
