@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import TabBar from './components/TabBar'
 import Sidebar from './components/Sidebar'
@@ -15,12 +15,10 @@ import Matches from './pages/Matches'
 import Meet from './pages/Meet'
 import ChatList from './pages/ChatList'
 import ChatThread from './pages/ChatThread'
-import { useDb } from './data/db'
+import { loadTestAccount, useDb } from './data/db'
 
 // Full-screen flows: no tab bar and no sidebar.
 const FULLSCREEN = ['/welcome', '/login', '/setup']
-// Reachable before onboarding is finished.
-const OPEN = [...FULLSCREEN, '/timetable']
 
 const variants = {
   initial: (push: boolean) => ({ opacity: 0, x: push ? 48 : 0, y: push ? 0 : 10 }),
@@ -44,7 +42,13 @@ function Shell() {
     window.scrollTo(0, 0)
   }, [key])
 
-  if (!OPEN.includes(pathname) && !onboarded) return <Navigate to="/welcome" replace />
+  // Not onboarded and not in the onboarding flow: open on the test account instead.
+  const inFlow = FULLSCREEN.includes(pathname) || (pathname === '/timetable' && location.search.includes('setup=1'))
+  const needsTest = !onboarded && !inFlow
+  useEffect(() => {
+    if (needsTest) loadTestAccount()
+  }, [needsTest])
+  if (needsTest) return null
 
   return (
     <>

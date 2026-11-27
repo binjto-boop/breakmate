@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { Screen, LargeTitle, Card, Section, Cell, Pill, TextButton, rowClass, rowInteractive } from '../components/ui'
 import Avatar from '../components/b/Avatar'
 import { spring } from '../components/b/motion'
-import { signOut, useDb } from '../data/db'
+import { loadTestAccount, signOut, useDb } from '../data/db'
 
 const SOCIALS: { key: 'instagram' | 'x' | 'linkedin'; label: string; path: string }[] = [
   { key: 'instagram', label: 'Instagram', path: 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm5 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm4.8-1.3h.01' },
@@ -14,6 +14,11 @@ const SOCIALS: { key: 'instagram' | 'x' | 'linkedin'; label: string; path: strin
 export default function Profile() {
   const nav = useNavigate()
   const profile = useDb((s) => s.profile)
+  // Clean account, then the whole onboarding flow. Sign out does the same.
+  function runOnboarding() {
+    signOut()
+    nav('/welcome', { replace: true })
+  }
   const detail = [profile.major, profile.uni].filter(Boolean).join(', ')
   const socials = SOCIALS.filter((s) => profile.socials[s.key])
 
@@ -48,14 +53,12 @@ export default function Profile() {
         <Section>
           <Cell onClick={() => nav('/timetable')}>Free periods</Cell>
         </Section>
+        <Section header="Developer">
+          <Cell onClick={runOnboarding}>Run onboarding</Cell>
+          <Cell onClick={() => { loadTestAccount(); nav('/', { replace: true }) }}>Reset test account</Cell>
+        </Section>
         <Section>
-          <button
-            onClick={() => {
-              signOut()
-              nav('/welcome', { replace: true })
-            }}
-            className={`${rowClass} ${rowInteractive} justify-center text-red`}
-          >
+          <button onClick={runOnboarding} className={`${rowClass} ${rowInteractive} justify-center text-red`}>
             Sign out
           </button>
         </Section>

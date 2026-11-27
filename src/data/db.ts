@@ -117,6 +117,25 @@ export function signIn(provider: Provider, email?: string) {
   set({ ...state, account: { id: `u${Date.now().toString(36)}`, provider, email, createdAt: Date.now() } })
 }
 
+/** Seeded demo account so the app opens without onboarding. Replaces the whole db. */
+export function loadTestAccount() {
+  set({
+    ...INITIAL_STATE,
+    account: { id: 'test', provider: 'google', email: 'test@breakmate.app', createdAt: Date.now() },
+    onboarded: true,
+    profile: {
+      name: 'Alex',
+      age: '20',
+      uni: 'National Technical University of Athens',
+      major: 'Computer Science',
+      interests: ['Coding', 'Music', 'Football'],
+      socials: { instagram: 'alex' },
+    },
+    // Chosen to overlap with several people in mock.ts on every weekday.
+    freeSlots: { Mon: [10, 12, 13], Tue: [9, 13, 14], Wed: [12, 13], Thu: [11, 12, 16], Fri: [10, 12, 15] },
+  })
+}
+
 /** Sign out and wipe everything: the next person starts as a brand-new account. */
 export function signOut() {
   set(INITIAL_STATE)

@@ -1,6 +1,8 @@
 // Shared skeleton for the first-run flow: progress on top, content centered, primary button pinned at the bottom.
 import type { ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
+import { loadTestAccount } from '../../data/db'
 import { focusRing, useSpring } from './style'
 
 /** welcome, login, profile step A, profile step B */
@@ -34,6 +36,7 @@ export function FlowShell({
   children: ReactNode
   footer: ReactNode
 }) {
+  const nav = useNavigate()
   return (
     <div className="min-h-dvh bg-bg md:flex md:items-center md:justify-center md:p-8" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col md:min-h-[640px] md:rounded-2xl md:bg-card md:px-4 md:py-4">
@@ -50,7 +53,17 @@ export function FlowShell({
             )}
           </div>
           <Progress step={step} />
-          <div className="w-11" />
+          <div className="flex w-11 justify-end">
+            <button
+              onClick={() => {
+                loadTestAccount()
+                nav('/', { replace: true })
+              }}
+              className={`cursor-pointer rounded-md px-1 text-[17px] text-tint hover:opacity-70 active:opacity-50 ${focusRing}`}
+            >
+              Skip
+            </button>
+          </div>
         </header>
         <main className="flex min-h-0 flex-1 flex-col justify-center overflow-hidden">{children}</main>
         <footer className="space-y-2 px-4 pb-8 pt-4 md:px-0 md:pb-4">{footer}</footer>
