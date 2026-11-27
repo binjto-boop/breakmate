@@ -1,12 +1,16 @@
-import { NavLink, Link } from 'react-router-dom'
+import { useMemo } from 'react'
+import { NavLink, Link, useLocation } from 'react-router-dom'
 import { motion } from 'motion/react'
 import Icon, { NAV } from './b/icons'
 import { spring } from './b/motion'
 import Avatar from './b/Avatar'
-import { me } from '../data/mock'
+import { loadProfile } from '../data/profile'
 
 /** Tablet (icons only) and desktop (full) sidebar, like iPad / macOS Settings. */
 export default function Sidebar() {
+  const { pathname } = useLocation()
+  // Re-read on navigation so edits show up right away.
+  const me = useMemo(() => loadProfile(), [pathname]) // eslint-disable-line
   return (
     <aside
       className="fixed inset-y-0 left-0 z-20 hidden w-20 flex-col border-r border-separator bg-card/70 backdrop-blur-2xl md:flex lg:w-64"

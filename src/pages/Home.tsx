@@ -1,21 +1,24 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { Screen, LargeTitle, Card, Button } from '../components/ui'
 import Avatar from '../components/b/Avatar'
 import CountUp from '../components/b/CountUp'
 import { spring } from '../components/b/motion'
-import { me, people, places } from '../data/mock'
+import { people, places } from '../data/mock'
+import { loadProfile } from '../data/profile'
 
 const FREE_COUNT = 12
 
 export default function Home() {
   const nav = useNavigate()
   const next = people[0]
+  const [me] = useState(loadProfile)
   return (
     <Screen>
       <LargeTitle
-        title={`Hi, ${me.name}`}
-        subtitle={`Free until ${me.freeUntil}`}
+        title={me.name ? `Hi, ${me.name}` : 'Hi'}
+        subtitle="Free until 13:00"
         right={
           <Link to="/profile" aria-label="Profile" className="rounded-full transition active:scale-95 lg:hidden">
             <Avatar src={me.photo} name={me.name} size={44} />
