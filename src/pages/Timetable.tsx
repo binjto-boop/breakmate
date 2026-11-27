@@ -1,19 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { animate, motion, useMotionValue, useTransform } from 'motion/react'
 import { Screen, LargeTitle, Card, Button, Cta } from '../components/ui'
 import { useSpring } from '../components/a/style'
-import { freeSlots } from '../data/mock'
+import { DAYS, setSlot, useDb, type Day } from '../data/db'
 
-const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
 const HOURS = Array.from({ length: 10 }, (_, i) => 8 + i) // 8..17, each row is one hour
 
 export default function Timetable() {
   const nav = useNavigate()
   const spring = useSpring(600, 30)
-  const [free, setFree] = useState<Set<string>>(
-    () => new Set(Object.entries(freeSlots).flatMap(([d, hs]) => hs.map((h) => `${d}-${h}`))),
-  )
+  const slots = useDb((s) => s.freeSlots)
+  const free = useMemo(() => new Set(Object.entries(slots).flatMap(([d, hs]) => hs.map((h) => `${d}-${h}`))), [slots])
   const paint = useRef<boolean | null>(null) // true = painting free, false = painting busy
   const last = useRef<string | null>(null)
 
@@ -26,13 +24,8 @@ export default function Timetable() {
   }, [free.size, count, spring])
 
   function apply(key: string, value: boolean) {
-    setFree((s) => {
-      if (s.has(key) === value) return s
-      const n = new Set(s)
-      if (value) n.add(key)
-      else n.delete(key)
-      return n
-    })
+    const [day, hour] = key.split('-')
+    setSlot(day as Day, Number(hour), value)
   }
 
   function keyAt(e: React.PointerEvent) {

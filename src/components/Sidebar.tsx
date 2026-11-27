@@ -1,17 +1,14 @@
-import { useMemo } from 'react'
-import { NavLink, Link, useLocation } from 'react-router-dom'
+import { NavLink, Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import Logo from './Logo'
 import Icon, { NAV } from './b/icons'
 import { spring } from './b/motion'
 import Avatar from './b/Avatar'
-import { loadProfile } from '../data/profile'
+import { useDb } from '../data/db'
 
 /** Tablet (icons only) and desktop (full) sidebar, like iPad / macOS Settings. */
 export default function Sidebar() {
-  const { pathname } = useLocation()
-  // Re-read on navigation so edits show up right away.
-  const me = useMemo(() => loadProfile(), [pathname]) // eslint-disable-line
+  const me = useDb((s) => s.profile)
   return (
     <aside
       className="fixed inset-y-0 left-0 z-20 hidden w-20 flex-col border-r border-separator bg-card/70 backdrop-blur-2xl md:flex lg:w-64"
@@ -53,7 +50,7 @@ export default function Sidebar() {
         ))}
       </nav>
       <Link to="/profile" className="m-3 flex items-center justify-center gap-3 rounded-xl p-2 transition-colors hover:bg-fill/50 lg:justify-start">
-        <Avatar src={me.photo} name={me.name} size={32} />
+        <Avatar src={me.photo ?? ''} name={me.name} size={32} />
         <span className="hidden text-[17px] font-medium lg:inline">{me.name}</span>
       </Link>
     </aside>

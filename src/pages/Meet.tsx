@@ -6,11 +6,12 @@ import Avatar from '../components/b/Avatar'
 import MapPlaceholder from '../components/b/MapPlaceholder'
 import { spring } from '../components/b/motion'
 import { people, places } from '../data/mock'
+import { addMeetup, selectPlace, useDb } from '../data/db'
 
 export default function Meet() {
   const { id } = useParams()
   const person = people.find((p) => p.id === id) ?? people[0]
-  const [placeId, setPlaceId] = useState(places[0].id)
+  const placeId = useDb((s) => s.selectedPlace[person.id]) ?? places[0].id
   const [open, setOpen] = useState(false)
   const place = places.find((p) => p.id === placeId) ?? places[0]
   const others = places.filter((p) => p.id !== place.id)
@@ -40,7 +41,7 @@ export default function Meet() {
                 <button
                   key={p.id}
                   onClick={() => {
-                    setPlaceId(p.id)
+                    selectPlace(person.id, p.id)
                     setOpen(false)
                   }}
                   className={`${rowClass} ${rowInteractive} before:absolute before:inset-x-4 before:top-0 before:h-px before:bg-separator`}
@@ -58,7 +59,7 @@ export default function Meet() {
 
       <div className="mt-6">
         <motion.div whileTap={{ scale: 0.98 }} transition={spring}>
-          <Link to={`/chat/${person.id}`} className={buttonClass()}>Message</Link>
+          <Link to={`/chat/${person.id}`} onClick={() => addMeetup({ personId: person.id, placeId: place.id, time: '12:10' })} className={buttonClass()}>Message</Link>
         </motion.div>
         <a
           href={`https://maps.apple.com/?q=${place.lat},${place.lng}`}

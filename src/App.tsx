@@ -15,19 +15,12 @@ import Matches from './pages/Matches'
 import Meet from './pages/Meet'
 import ChatList from './pages/ChatList'
 import ChatThread from './pages/ChatThread'
+import { useDb } from './data/db'
 
 // Full-screen flows: no tab bar and no sidebar.
 const FULLSCREEN = ['/welcome', '/login', '/setup']
 // Reachable before onboarding is finished.
 const OPEN = [...FULLSCREEN, '/timetable']
-
-function onboarded() {
-  try {
-    return localStorage.getItem('bm_onboarded') === '1'
-  } catch {
-    return true // storage blocked: never trap the user in onboarding
-  }
-}
 
 const variants = {
   initial: (push: boolean) => ({ opacity: 0, x: push ? 48 : 0, y: push ? 0 : 10 }),
@@ -38,6 +31,7 @@ const variants = {
 function Shell() {
   const location = useLocation()
   const { pathname } = location
+  const onboarded = useDb((s) => s.onboarded)
   const desktop = useMediaQuery('(min-width: 1024px)')
   const fullscreen = FULLSCREEN.includes(pathname)
   const inThread = pathname.startsWith('/chat/')
@@ -50,7 +44,7 @@ function Shell() {
     window.scrollTo(0, 0)
   }, [key])
 
-  if (!OPEN.includes(pathname) && !onboarded()) return <Navigate to="/welcome" replace />
+  if (!OPEN.includes(pathname) && !onboarded) return <Navigate to="/welcome" replace />
 
   return (
     <>

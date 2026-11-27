@@ -4,7 +4,7 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin } from 'vite'
-import { ACTIVITIES, me, people, places } from '../src/data/mock.js'
+import { ACTIVITIES, people, places } from '../src/data/mock.js'
 
 type Msg = { from: 'me' | 'them'; text: string }
 
@@ -19,13 +19,13 @@ const STYLE: Record<string, string> = {
   p4: 'blunt and minimal, often one or two words, no emoji ever.',
 }
 
-function persona(personId: string, activity?: string) {
+function persona(personId: string, userName: string, activity?: string) {
   const p = people.find((x) => x.id === personId) ?? people[0]
   const act = ACTIVITIES.find((a) => a.id === activity)
   const spots = places.map((pl) => `${pl.name} (${pl.walk})`).join(', ')
   return [
     `You are ${p.name}, ${p.age}, a ${p.major} student at ${p.uni}. Your interests: ${p.interests.join(', ')}.`,
-    `You are texting ${me.name}, a classmate you just matched with on Breakmate, an app that pairs students who share a free period. You are both free until about ${p.freeUntil} and want to meet during the break.`,
+    `You are texting ${userName}, a classmate you just matched with on Breakmate, an app that pairs students who share a free period. You are both free until about ${p.freeUntil} and want to meet during the break.`,
     act ? `The activity you both picked: ${act.label}.` : '',
     `Campus spots you can suggest: ${spots}.`,
     `Your texting style: ${STYLE[personId] ?? STYLE.p1}`,
@@ -98,11 +98,12 @@ export function aiReplyPlugin(): Plugin {
         if (req.method !== 'POST') return send(res, 405, { error: 'POST only' })
         try {
           const body = JSON.parse(await readBody(req))
+          const userName = typeof body.userName === 'string' && body.userName.trim() ? body.userName.trim().slice(0, 40) : 'someone'
           const messages: Msg[] = Array.isArray(body.messages) ? body.messages.slice(-30) : []
           const person = people.find((x) => x.id === body.personId) ?? people[0]
-          const convo = messages.map((m) => `${m.from === 'me' ? me.name : person.name}: ${String(m.text).slice(0, 500)}`).join('\n')
+          const convo = messages.map((m) => `${m.from === 'me' ? userName : person.name}: ${String(m.text).slice(0, 500)}`).join('\n')
           const input = `${convo}\n\nWrite ${person.name}'s next text message now.`
-          const reply = clean(await askClaude(persona(person.id, body.activity), input), person.name)
+          const reply = clean(await askClaude(persona(person.id, userName, body.activity), input), person.name)
           send(res, 200, { reply: reply || FALLBACK })
         } catch (e) {
           console.error('[ai-reply]', e instanceof Error ? e.message : e)

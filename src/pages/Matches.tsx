@@ -1,20 +1,21 @@
-import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Screen, LargeTitle, Card, Pill, buttonClass } from '../components/ui'
 import Avatar from '../components/b/Avatar'
 import { Stagger, StaggerItem, spring } from '../components/b/motion'
 import { sendMessage } from '../components/b/chatStore'
-import { ACTIVITIES, me, people } from '../data/mock'
+import { ACTIVITIES, people } from '../data/mock'
+import { markHiSent, useDb } from '../data/db'
 
 export default function Matches() {
   const nav = useNavigate()
   const [params] = useSearchParams()
   const activity = ACTIVITIES.find((a) => a.id === params.get('activity'))
-  const [sent, setSent] = useState<Set<string>>(new Set())
+  const sent = useDb((s) => s.sentHi)
+  const myInterests = useDb((s) => s.profile.interests)
 
   const ranked = people
-    .map((p) => ({ p, shared: p.interests.filter((i) => me.interests.includes(i)).slice(0, 2) }))
+    .map((p) => ({ p, shared: p.interests.filter((i) => myInterests.includes(i)).slice(0, 2) }))
     .sort((a, b) => b.shared.length - a.shared.length)
 
   return (
@@ -22,7 +23,7 @@ export default function Matches() {
       <LargeTitle title="Matches" back right={activity && <Pill>{activity.emoji} {activity.label}</Pill>} />
       <Stagger className="grid gap-4">
         {ranked.map(({ p, shared }) => {
-          const done = sent.has(p.id)
+          const done = sent.includes(p.id)
           return (
             <StaggerItem key={p.id}>
               <Card interactive onClick={() => nav(`/meet/${p.id}`)}>
@@ -43,7 +44,7 @@ export default function Matches() {
                   disabled={done}
                   onClick={(e) => {
                     e.stopPropagation()
-                    setSent(new Set(sent).add(p.id))
+                    markHiSent(p.id)
                     sendMessage(p.id, 'Hi 👋', activity?.id)
                   }}
                   className={`relative mt-4 overflow-hidden transition-colors duration-300 ${buttonClass('tinted')} ${done ? '!bg-green/15 !text-green' : ''}`}
