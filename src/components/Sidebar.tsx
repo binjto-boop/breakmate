@@ -13,7 +13,7 @@ export default function Sidebar() {
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
       <div className="flex items-center justify-center gap-2.5 px-4 pt-8 pb-6 lg:justify-start lg:px-6">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-tint text-[18px] font-bold text-white">B</span>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-tint text-[17px] font-bold text-white">B</span>
         <span className="hidden text-[22px] font-bold tracking-tight lg:block">Breakmate</span>
       </div>
       <nav className="flex flex-1 flex-col gap-1 px-3">
@@ -21,7 +21,7 @@ export default function Sidebar() {
           <NavLink
             to="/pair"
             aria-label="Pair"
-            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-tint text-[16px] font-semibold text-white transition hover:brightness-110"
+            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-tint text-[17px] font-semibold text-white transition hover:brightness-110"
           >
             <Icon name="plus" size={20} stroke={2.4} />
             <span className="hidden lg:inline">Pair</span>
@@ -41,7 +41,7 @@ export default function Sidebar() {
               <>
                 {isActive && <motion.span layoutId="side-active" transition={spring} className="absolute inset-0 rounded-xl bg-tint/12" />}
                 <span className="relative"><Icon name={t.icon} size={22} /></span>
-                <span className="relative hidden text-[16px] font-medium lg:inline">{t.label}</span>
+                <span className="relative hidden text-[17px] font-medium lg:inline">{t.label}</span>
               </>
             )}
           </NavLink>
@@ -49,7 +49,7 @@ export default function Sidebar() {
       </nav>
       <Link to="/profile" className="m-3 flex items-center justify-center gap-3 rounded-xl p-2 transition-colors hover:bg-fill/50 lg:justify-start">
         <Avatar src={me.photo} name={me.name} size={32} />
-        <span className="hidden text-[16px] font-medium lg:inline">{me.name}</span>
+        <span className="hidden text-[17px] font-medium lg:inline">{me.name}</span>
       </Link>
     </aside>
   )

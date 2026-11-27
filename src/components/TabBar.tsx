@@ -13,7 +13,7 @@ export default function TabBar({ hidden = false }: { hidden?: boolean }) {
         <>
           {isActive && <motion.span layoutId="tab-pill" transition={spring} className="absolute inset-x-2 inset-y-0 rounded-xl bg-tint/10" />}
           <span className="relative"><Icon name={t.icon} /></span>
-          <span className="relative text-[10px] font-medium">{t.label}</span>
+          <span className="relative text-[13px] font-medium">{t.label}</span>
         </>
       )}
     </NavLink>
@@ -32,7 +32,7 @@ export default function TabBar({ hidden = false }: { hidden?: boolean }) {
               >
                 <Icon name="plus" size={28} stroke={2.4} />
               </motion.span>
-              <span className={`mt-0.5 py-0.5 text-[10px] font-medium ${isActive ? 'text-tint' : ''}`}>Pair</span>
+              <span className={`mt-0.5 py-0.5 text-[13px] font-medium ${isActive ? 'text-tint' : ''}`}>Pair</span>
             </>
           )}
         </NavLink>

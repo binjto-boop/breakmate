@@ -31,17 +31,17 @@ function Thread({ personId }: { personId: string }) {
 
   return (
     <motion.div className="flex h-full min-h-0 flex-1 flex-col" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
-      <header className="flex shrink-0 items-center gap-2 border-b border-separator bg-card/80 px-2 pb-2 backdrop-blur-xl lg:px-4" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 8px)' }}>
-        <button onClick={() => nav('/chat')} aria-label="Back" className="flex h-10 w-10 items-center justify-center text-tint active:opacity-60 lg:hidden">
+      <header className="shrink-0 border-b border-separator bg-card/80 px-4 backdrop-blur-xl md:px-8" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+       <div className="flex h-11 items-center gap-3">
+        <button onClick={() => nav('/chat')} aria-label="Back" className="flex h-11 w-8 items-center justify-start text-tint active:opacity-60 lg:hidden">
           <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 2L2 10l8 8" /></svg>
         </button>
-        <Avatar src={person.photo} name={person.name} size={36} />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[17px] font-semibold leading-tight">{person.name}</p>
-        </div>
+        <Avatar src={person.photo} name={person.name} size={32} />
+        <p className="min-w-0 flex-1 truncate text-[17px] font-semibold">{person.name}</p>
+       </div>
       </header>
 
-      <div ref={scroller} className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-3 py-4 lg:px-6">
+      <div ref={scroller} className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-4 py-4 md:px-8">
         <AnimatePresence initial={false}>
           {messages.map((m) => {
             const mine = m.from === 'me'
@@ -69,7 +69,7 @@ function Thread({ personId }: { personId: string }) {
           e.preventDefault()
           send()
         }}
-        className="flex shrink-0 items-center gap-2 border-t border-separator bg-card/80 px-3 pt-2 backdrop-blur-xl lg:px-6"
+        className="flex shrink-0 items-center gap-2 border-t border-separator bg-card/80 px-4 pt-2 backdrop-blur-xl md:px-8"
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 8px)' }}
       >
         <input

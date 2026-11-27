@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { Screen, LargeTitle } from '../components/ui'
+import { Screen, LargeTitle, Card, Pill, buttonClass } from '../components/ui'
 import Avatar from '../components/b/Avatar'
 import { Stagger, StaggerItem, spring } from '../components/b/motion'
 import { ACTIVITIES, me, people } from '../data/mock'
@@ -13,57 +13,43 @@ export default function Matches() {
   const [sent, setSent] = useState<Set<string>>(new Set())
 
   const ranked = people
-    .map((p) => ({ p, shared: p.interests.filter((i) => me.interests.includes(i)) }))
+    .map((p) => ({ p, shared: p.interests.filter((i) => me.interests.includes(i)).slice(0, 2) }))
     .sort((a, b) => b.shared.length - a.shared.length)
 
   return (
-    <Screen wide>
-      <LargeTitle
-        title="Matches"
-        right={activity && <span className="mb-1.5 rounded-full bg-fill px-3 py-1 text-[15px]">{activity.emoji} {activity.label}</span>}
-      />
-      <Stagger className="mt-4 grid gap-3 px-4 md:grid-cols-2 md:gap-4 md:px-8 xl:grid-cols-3">
+    <Screen>
+      <LargeTitle title="Matches" back right={activity && <Pill>{activity.emoji} {activity.label}</Pill>} />
+      <Stagger className="grid gap-4">
         {ranked.map(({ p, shared }) => {
           const done = sent.has(p.id)
           return (
-            <StaggerItem key={p.id} className="h-full">
-              <motion.div
-                role="link"
-                tabIndex={0}
-                onClick={() => nav(`/meet/${p.id}`)}
-                onKeyDown={(e) => e.key === 'Enter' && nav(`/meet/${p.id}`)}
-                whileTap={{ scale: 0.98 }}
-                whileHover={{ y: -2 }}
-                transition={spring}
-                className="flex h-full flex-col rounded-card bg-card p-4 transition-shadow hover:shadow-md"
-              >
+            <StaggerItem key={p.id}>
+              <Card interactive onClick={() => nav(`/meet/${p.id}`)}>
                 <div className="flex items-center gap-3">
-                  <Avatar src={p.photo} name={p.name} size={64} />
+                  <Avatar src={p.photo} name={p.name} size={44} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[20px] font-semibold">{p.name}</p>
+                    <p className="truncate text-[17px] font-semibold">{p.name}</p>
                     <p className="truncate text-[15px] text-label-2">{p.major}</p>
-                    <p className="text-[13px] text-label-2">until {p.freeUntil}</p>
                   </div>
+                  <span className="text-[13px] text-label-2">until {p.freeUntil}</span>
                 </div>
-                <div className="mt-3 flex flex-1 flex-wrap content-start gap-1.5">
-                  {shared.slice(0, 2).map((i) => (
-                    <span key={i} className="rounded-full bg-tint/15 px-3 py-1 text-[13px] font-medium text-tint">{i}</span>
-                  ))}
-                </div>
+                {shared.length > 0 && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {shared.map((i) => <Pill key={i} tint>{i}</Pill>)}
+                  </div>
+                )}
                 <button
                   disabled={done}
                   onClick={(e) => {
                     e.stopPropagation()
                     setSent(new Set(sent).add(p.id))
                   }}
-                  className={`relative mt-3 flex h-11 w-full items-center justify-center overflow-hidden rounded-[12px] text-[16px] font-semibold transition-colors duration-300 active:scale-[0.98] ${
-                    done ? 'bg-green/15 text-green' : 'bg-tint text-white hover:brightness-110'
-                  }`}
+                  className={`relative mt-4 overflow-hidden transition-colors duration-300 ${buttonClass('tinted')} ${done ? '!bg-green/15 !text-green' : ''}`}
                 >
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.span
                       key={done ? 'sent' : 'hi'}
-                      className="flex items-center gap-1.5"
+                      className="flex items-center gap-2"
                       initial={{ opacity: 0, scale: 0.8, y: 8 }}
                       animate={{ opacity: 1, scale: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.8, y: -8 }}
@@ -78,7 +64,7 @@ export default function Matches() {
                     </motion.span>
                   </AnimatePresence>
                 </button>
-              </motion.div>
+              </Card>
             </StaggerItem>
           )
         })}

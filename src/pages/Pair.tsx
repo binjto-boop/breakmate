@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { Screen, LargeTitle, Button } from '../components/ui'
+import { Screen, LargeTitle, Button, Cta } from '../components/ui'
 import { Stagger, StaggerItem, spring } from '../components/b/motion'
 import { ACTIVITIES, type Activity } from '../data/mock'
 
@@ -9,35 +9,33 @@ export default function Pair() {
   const nav = useNavigate()
   const [picked, setPicked] = useState<Activity | null>(null)
   return (
-    <Screen wide>
+    <Screen>
       <LargeTitle title="What do you want to do?" />
-      <div className="px-4 md:px-8">
-        <Stagger className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-          {ACTIVITIES.map((a) => {
-            const on = picked === a.id
-            return (
-              <StaggerItem key={a.id}>
-                <motion.button
-                  onClick={() => setPicked(a.id)}
-                  aria-pressed={on}
-                  animate={{ scale: on ? 1.03 : 1 }}
-                  whileTap={{ scale: 0.96 }}
-                  transition={spring}
-                  className={`flex aspect-[4/3] w-full flex-col items-start justify-between rounded-card p-4 text-left transition-colors md:p-5 ${
-                    on ? 'bg-tint text-white' : 'bg-card text-label hover:bg-fill/40'
-                  }`}
-                >
-                  <span className="text-[40px] leading-none">{a.emoji}</span>
-                  <span className="text-[17px] font-semibold">{a.label}</span>
-                </motion.button>
-              </StaggerItem>
-            )
-          })}
-        </Stagger>
-        <div className="mt-6 md:max-w-sm">
-          <Button disabled={!picked} onClick={() => nav(`/matches?activity=${picked}`)}>Find people</Button>
-        </div>
-      </div>
+      <Stagger className="grid grid-cols-2 gap-4 md:grid-cols-3">
+        {ACTIVITIES.map((a) => {
+          const on = picked === a.id
+          return (
+            <StaggerItem key={a.id}>
+              <motion.button
+                onClick={() => setPicked(a.id)}
+                aria-pressed={on}
+                animate={{ scale: on ? 1.03 : 1 }}
+                whileTap={{ scale: 0.96 }}
+                transition={spring}
+                className={`flex aspect-[4/3] w-full flex-col items-start justify-between rounded-card p-4 text-left transition-colors ${
+                  on ? 'bg-tint text-white' : 'bg-card text-label hover:bg-fill/30'
+                }`}
+              >
+                <span className="text-[34px] leading-[41px]">{a.emoji}</span>
+                <span className="text-[17px] font-semibold">{a.label}</span>
+              </motion.button>
+            </StaggerItem>
+          )
+        })}
+      </Stagger>
+      <Cta>
+        <Button disabled={!picked} onClick={() => nav(`/matches?activity=${picked}`)}>Find people</Button>
+      </Cta>
     </Screen>
   )
 }

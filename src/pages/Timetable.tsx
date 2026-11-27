@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { animate, motion, useMotionValue, useTransform } from 'motion/react'
-import { Screen, LargeTitle } from '../components/ui'
-import { Btn } from '../components/a/kit'
+import { Screen, LargeTitle, Card, Button, Cta } from '../components/ui'
 import { useSpring } from '../components/a/style'
 import { freeSlots } from '../data/mock'
 
@@ -65,35 +64,31 @@ export default function Timetable() {
 
   return (
     <Screen>
-      <LargeTitle title="Free periods" />
-      <div className="px-4 lg:mx-auto lg:max-w-3xl lg:px-8">
-        <div className="mt-2 rounded-card bg-card p-3 lg:p-6">
-          <div
-            className="grid touch-none select-none grid-cols-[2.5rem_repeat(5,1fr)] gap-1 lg:grid-cols-[3.5rem_repeat(5,1fr)] lg:gap-1.5"
-            onPointerDown={down}
-            onPointerMove={move}
-            onPointerUp={up}
-            onPointerCancel={up}
-            onPointerLeave={up}
-          >
-            <div />
-            {DAYS.map((d) => (
-              <div key={d} className="pb-1 text-center text-[13px] font-semibold text-label-2 lg:pb-2 lg:text-[15px]">{d}</div>
-            ))}
-            {HOURS.map((h) => (
-              <Row key={h} hour={h} free={free} onKey={(k) => apply(k, !free.has(k))} spring={spring} />
-            ))}
-          </div>
+      <LargeTitle title="Free periods" back />
+      <Card className="!p-3">
+        <div
+          className="grid touch-none select-none grid-cols-[2.5rem_repeat(5,1fr)] gap-1"
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+          onPointerLeave={up}
+        >
+          <div />
+          {DAYS.map((d) => (
+            <div key={d} className="pb-1 text-center text-[13px] font-semibold text-label-2">{d}</div>
+          ))}
+          {HOURS.map((h) => (
+            <Row key={h} hour={h} free={free} onKey={(k) => apply(k, !free.has(k))} spring={spring} />
+          ))}
         </div>
-
-        <p className="mt-3 px-1 text-right text-[13px] text-label-2">
-          <motion.span className="tabular-nums">{shown}</motion.span> hours free
-        </p>
-
-        <div className="mt-6 lg:ml-auto lg:w-60">
-          <Btn onClick={() => nav('/')}>Done</Btn>
-        </div>
-      </div>
+      </Card>
+      <p className="mt-2 px-1 text-right text-[13px] text-label-2">
+        <motion.span className="tabular-nums">{shown}</motion.span> hours free
+      </p>
+      <Cta>
+        <Button onClick={() => nav('/')}>Done</Button>
+      </Cta>
     </Screen>
   )
 }
@@ -101,7 +96,7 @@ export default function Timetable() {
 function Row({ hour, free, onKey, spring }: { hour: number; free: Set<string>; onKey: (k: string) => void; spring: object }) {
   return (
     <>
-      <div className="flex h-11 items-center justify-end pr-1.5 text-[12px] tabular-nums text-label-2 lg:h-14 lg:pr-2 lg:text-[14px]">{hour}:00</div>
+      <div className="flex h-11 items-center justify-end pr-2 text-[13px] tabular-nums text-label-2">{hour}:00</div>
       {DAYS.map((d) => {
         const key = `${d}-${hour}`
         const on = free.has(key)
@@ -115,7 +110,7 @@ function Row({ hour, free, onKey, spring }: { hour: number; free: Set<string>; o
             aria-label={`${d} ${hour}:00`}
             animate={{ scale: on ? 1 : 0.94 }}
             transition={spring}
-            className={`h-11 cursor-pointer rounded-lg outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-tint focus-visible:ring-offset-1 lg:h-14 lg:rounded-xl ${on ? 'bg-tint' : 'bg-fill hover:bg-fill/60'}`}
+            className={`h-11 cursor-pointer rounded-lg outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-tint focus-visible:ring-offset-1 ${on ? 'bg-tint' : 'bg-fill hover:bg-fill/60'}`}
           />
         )
       })}
